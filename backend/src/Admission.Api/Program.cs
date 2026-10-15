@@ -3,6 +3,7 @@ using Admission.Features.Holds;
 using Admission.Infrastructure.Persistence;
 using Admission.Common;
 using Admission.Common.Http;
+using Admission.Common.OpenApi;
 using Admission.Common.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -15,6 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services
     .AddPersistence(builder.Configuration)
     .AddSharedInfrastructure(builder.Configuration)
+    .AddApiDocumentation()
     .AddClassesModule()
     .AddHoldsModule();
 
@@ -35,7 +37,8 @@ var logger = app.Services.GetRequiredService<ILogger<DatabaseInitializer>>();
 await app.InitializeDatabaseAsync(logger, app.Lifetime.ApplicationStopping);
 app.UseSharedMiddleware();
 app.MapClassesEndpoints().MapHoldsEndpoints();
-app.MapGet("/health", HealthEndpoint.Handle);
+app.MapApiDocumentation();
+app.MapGet("/health", HealthEndpoint.Handle).ExcludeFromDescription();
 app.Run();
 
 public partial class Program;

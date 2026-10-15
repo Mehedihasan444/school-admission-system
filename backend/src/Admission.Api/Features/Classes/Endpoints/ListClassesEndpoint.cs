@@ -11,7 +11,11 @@ namespace Admission.Features.Classes.Endpoints;
 public static class ListClassesEndpoint
 {
   public static void Map(IEndpointRouteBuilder app) =>
-      app.MapGet("/classes", Handle);
+      app.MapGet("/classes", Handle)
+        .WithName("ListClasses")
+        .WithSummary("List classes with live seat counts")
+        .WithTags("Classes")
+        .Produces<List<ClassResponse>>();
 
   private static async Task<IResult> Handle(
       ClassQueryService query,

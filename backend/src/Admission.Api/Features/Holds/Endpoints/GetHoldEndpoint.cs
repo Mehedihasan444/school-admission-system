@@ -13,7 +13,12 @@ namespace Admission.Features.Holds.Endpoints;
 public static class GetHoldEndpoint
 {
   public static void Map(IEndpointRouteBuilder app) =>
-      app.MapGet("/holds/{holdId}", Handle);
+      app.MapGet("/holds/{holdId}", Handle)
+        .WithName("GetHold")
+        .WithSummary("Get the current status of a hold")
+        .WithTags("Holds")
+        .Produces<HoldResponse>()
+        .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
 
   private static async Task<IResult> Handle(
       string holdId,

@@ -3,7 +3,9 @@ using Admission.Common.Errors;
 using Admission.Features.Classes.Application;
 using Admission.Features.Classes.Contracts;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.OpenApi;
 
 namespace Admission.Features.Classes.Endpoints;
 
@@ -15,7 +17,30 @@ namespace Admission.Features.Classes.Endpoints;
 public static class CreateClassEndpoint
 {
   public static void Map(IEndpointRouteBuilder app) =>
-      app.MapPost("/classes", Handle);
+      app.MapPost("/classes", Handle)
+        .WithName("CreateClass")
+        .WithSummary("Create a class with a fixed number of seats")
+        .WithTags("Classes")
+        .Produces<CreateClassResponse>(StatusCodes.Status201Created)
+        .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
+        .AddOpenApiOperationTransformer(DocumentRequestBodyAsync);
+
+  // Accepts<T>() would make routing answer 415 before our own error envelope.
+  private static async Task DocumentRequestBodyAsync(
+      OpenApiOperation operation,
+      OpenApiOperationTransformerContext context,
+      CancellationToken ct)
+  {
+    var schema = await context.GetOrCreateSchemaAsync(typeof(CreateClassRequest), null, ct);
+    operation.RequestBody = new OpenApiRequestBody
+    {
+      Required = true,
+      Content = new Dictionary<string, OpenApiMediaType>
+      {
+        ["application/json"] = new() { Schema = schema }
+      }
+    };
+  }
 
   private static async Task<IResult> Handle(
       HttpRequest request,

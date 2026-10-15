@@ -14,7 +14,11 @@ public static class MyHoldsEndpoint
   public static void Map(IEndpointRouteBuilder app)
   {
     app.MapGet("/me/holds", Handle)
-        .AddEndpointFilter<StudentIdFilter>();
+        .RequireStudentId()
+        .WithName("ListMyHolds")
+        .WithSummary("List the applications of the current student")
+        .WithTags("Holds")
+        .Produces<List<MyHoldResponse>>();
   }
 
   private static async Task<IResult> Handle(

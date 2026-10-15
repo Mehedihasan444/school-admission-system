@@ -1,3 +1,4 @@
+using Admission.Common.Errors;
 using Admission.Common.Http;
 using Admission.Features.Holds.Application;
 using Admission.Features.Holds.Contracts;
@@ -14,7 +15,13 @@ public static class ConfirmHoldEndpoint
   public static void Map(IEndpointRouteBuilder app)
   {
     app.MapPost("/holds/{holdId}/confirm", Handle)
-        .AddEndpointFilter<StudentIdFilter>();
+        .RequireStudentId()
+        .WithName("ConfirmHold")
+        .WithSummary("Pay the fee and confirm the seat (idempotent)")
+        .WithTags("Holds")
+        .Produces<ConfirmHoldResponse>()
+        .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+        .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
   }
 
   private static async Task<IResult> Handle(

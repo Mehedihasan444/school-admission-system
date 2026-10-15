@@ -1,3 +1,4 @@
+using Admission.Common.Errors;
 using Admission.Common.Http;
 using Admission.Features.Holds.Application;
 using Admission.Features.Holds.Contracts;
@@ -14,7 +15,13 @@ public static class ApplyHoldEndpoint
   public static void Map(IEndpointRouteBuilder app)
   {
     app.MapPost("/classes/{classId}/holds", Handle)
-        .AddEndpointFilter<StudentIdFilter>();
+        .RequireStudentId()
+        .WithName("ApplyHold")
+        .WithSummary("Apply for a class and hold a seat")
+        .WithTags("Holds")
+        .Produces<ApplyHoldResponse>(StatusCodes.Status201Created)
+        .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+        .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
   }
 
   private static async Task<IResult> Handle(

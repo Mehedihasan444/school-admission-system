@@ -13,7 +13,12 @@ namespace Admission.Features.Classes.Endpoints;
 public static class GetClassEndpoint
 {
   public static void Map(IEndpointRouteBuilder app) =>
-      app.MapGet("/classes/{classId}", Handle);
+      app.MapGet("/classes/{classId}", Handle)
+        .WithName("GetClass")
+        .WithSummary("Get one class with live seat counts")
+        .WithTags("Classes")
+        .Produces<ClassResponse>()
+        .Produces<ErrorResponse>(StatusCodes.Status404NotFound);
 
   private static async Task<IResult> Handle(
       string classId,

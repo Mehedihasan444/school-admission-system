@@ -7,13 +7,14 @@ namespace Admission.Common.Http;
 
 public sealed class StudentIdFilter : IEndpointFilter
 {
+  public const string HeaderName = "X-Student-Id";
   private const int ExpectedLength = 17;
 
   public async ValueTask<object?> InvokeAsync(
       EndpointFilterInvocationContext context,
       EndpointFilterDelegate next)
   {
-    var studentId = context.HttpContext.Request.Headers["X-Student-Id"].ToString();
+    var studentId = context.HttpContext.Request.Headers[HeaderName].ToString();
 
     if (!IsValidStudentId(studentId))
     {

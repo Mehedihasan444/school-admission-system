@@ -1,3 +1,4 @@
+using Admission.Common.Errors;
 using Admission.Common.Http;
 using Admission.Features.Holds.Application;
 using Microsoft.AspNetCore.Http;
@@ -13,7 +14,13 @@ public static class CancelHoldEndpoint
   public static void Map(IEndpointRouteBuilder app)
   {
     app.MapDelete("/holds/{holdId}", Handle)
-        .AddEndpointFilter<StudentIdFilter>();
+        .RequireStudentId()
+        .WithName("CancelHold")
+        .WithSummary("Cancel a hold and release its seat")
+        .WithTags("Holds")
+        .Produces(StatusCodes.Status204NoContent)
+        .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
+        .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
   }
 
   private static async Task<IResult> Handle(

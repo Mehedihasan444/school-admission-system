@@ -13,6 +13,8 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.AddAppLogging();
+
 builder.Services
     .AddPersistence(builder.Configuration)
     .AddSharedInfrastructure(builder.Configuration)

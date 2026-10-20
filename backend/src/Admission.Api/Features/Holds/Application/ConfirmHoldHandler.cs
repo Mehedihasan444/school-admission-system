@@ -14,11 +14,13 @@ public sealed class ConfirmHoldHandler
 {
   private readonly TimeProvider _clock;
   private readonly AdmissionDbContext _db;
+  private readonly ILogger<ConfirmHoldHandler> _logger;
 
-  public ConfirmHoldHandler(TimeProvider clock, AdmissionDbContext db)
+  public ConfirmHoldHandler(TimeProvider clock, AdmissionDbContext db, ILogger<ConfirmHoldHandler> logger)
   {
     _clock = clock;
     _db = db;
+    _logger = logger;
   }
 
   public async Task<ConfirmHoldResponse> Handle(string holdId, string studentId, CancellationToken ct)
@@ -33,7 +35,10 @@ public sealed class ConfirmHoldHandler
         ct);
 
     if (rows == 1)
+    {
+      _logger.HoldConfirmed(holdGuid);
       return new ConfirmHoldResponse(holdId, HoldStatus.Confirmed);
+    }
 
     // 0 rows affected - load to determine the exact error.
     var hold = await _db.Holds.FirstOrDefaultAsync(h => h.Id == holdGuid, ct);

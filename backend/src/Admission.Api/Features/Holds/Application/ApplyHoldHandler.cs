@@ -18,12 +18,14 @@ public sealed class ApplyHoldHandler
   private readonly TimeProvider _clock;
   private readonly AdmissionOptions _options;
   private readonly AdmissionDbContext _db;
+  private readonly ILogger<ApplyHoldHandler> _logger;
 
-  public ApplyHoldHandler(TimeProvider clock, AdmissionDbContext db, AdmissionOptions options)
+  public ApplyHoldHandler(TimeProvider clock, AdmissionDbContext db, AdmissionOptions options, ILogger<ApplyHoldHandler> logger)
   {
     _clock = clock;
     _options = options;
     _db = db;
+    _logger = logger;
   }
 
   public async Task<ApplyHoldResponse> Handle(string classId, string studentId, CancellationToken ct)
@@ -69,7 +71,10 @@ public sealed class ApplyHoldHandler
               (h.Status == HoldStatus.Held || h.Status == HoldStatus.Confirmed), ct);
 
       if (usedSeats >= totalSeats)
+      {
+        _logger.ClassFull(classGuid);
         throw AppException.ClassFull();
+      }
 
       var entity = new Hold
       {
@@ -93,6 +98,7 @@ public sealed class ApplyHoldHandler
       }
 
       await tx.CommitAsync(ct);
+      _logger.HoldCreated(entity.Id, classGuid, entity.ExpiresAt);
 
       return new ApplyHoldResponse(entity.Id.ToString(), classId, studentId,
           HoldStatus.Held, entity.ExpiresAt);

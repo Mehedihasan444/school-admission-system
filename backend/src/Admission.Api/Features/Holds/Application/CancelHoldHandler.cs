@@ -13,11 +13,13 @@ public sealed class CancelHoldHandler
 {
   private readonly TimeProvider _clock;
   private readonly AdmissionDbContext _db;
+  private readonly ILogger<CancelHoldHandler> _logger;
 
-  public CancelHoldHandler(TimeProvider clock, AdmissionDbContext db)
+  public CancelHoldHandler(TimeProvider clock, AdmissionDbContext db, ILogger<CancelHoldHandler> logger)
   {
     _clock = clock;
     _db = db;
+    _logger = logger;
   }
 
   public async Task Handle(string holdId, string studentId, CancellationToken ct)
@@ -32,7 +34,10 @@ public sealed class CancelHoldHandler
         ct);
 
     if (rows == 1)
-      return; // 204
+    {
+      _logger.HoldCancelled(holdGuid);
+      return;
+    }
 
     // 0 rows - load to determine error
     var hold = await _db.Holds.FirstOrDefaultAsync(h => h.Id == holdGuid, ct);

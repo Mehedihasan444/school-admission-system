@@ -45,7 +45,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
       }
 
       services.AddSingleton<TimeProvider>(sp => sp.GetRequiredService<FakeTimeProvider>());
-      services.PostConfigure<AdmissionOptions>(options => options.ExpiryWorkerEnabled = false);
+      services.PostConfigure<AdmissionOptions>(options =>
+      {
+        options.ExpiryWorkerEnabled = false;
+        // High enough that the parallel duplicate tests reach the database.
+        options.ApplyRateLimitPermits = 60;
+      });
     });
 
     base.ConfigureWebHost(builder);

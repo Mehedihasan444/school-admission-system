@@ -14,5 +14,11 @@ public sealed class AdmissionOptions
 
   public bool ExpiryWorkerEnabled { get; set; } = true;
 
+  [Range(1, int.MaxValue)]
+  public int ApplyRateLimitPermits { get; set; } = 10;
+
+  [Range(1, int.MaxValue)]
+  public int ApplyRateLimitWindowSeconds { get; set; } = 10;
+
   public string[] CorsAllowedOrigins { get; set; } = ["http://localhost:3000"];
 }

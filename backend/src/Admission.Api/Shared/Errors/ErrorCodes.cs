@@ -11,5 +11,6 @@ public static class ErrorCodes
   public const string HoldExpired = "HOLD_EXPIRED";
   public const string HoldCancelled = "HOLD_CANCELLED";
   public const string HoldAlreadyConfirmed = "HOLD_ALREADY_CONFIRMED";
+  public const string RateLimited = "RATE_LIMITED";
   public const string InternalError = "INTERNAL_ERROR";
 }

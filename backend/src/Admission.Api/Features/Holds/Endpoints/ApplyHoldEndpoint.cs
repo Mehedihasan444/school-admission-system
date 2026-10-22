@@ -1,5 +1,6 @@
 using Admission.Common.Errors;
 using Admission.Common.Http;
+using Admission.Common.RateLimiting;
 using Admission.Features.Holds.Application;
 using Admission.Features.Holds.Contracts;
 using Microsoft.AspNetCore.Http;
@@ -16,12 +17,14 @@ public static class ApplyHoldEndpoint
   {
     app.MapPost("/classes/{classId}/holds", Handle)
         .RequireStudentId()
+        .RequireRateLimiting(RateLimitPolicies.Apply)
         .WithName("ApplyHold")
         .WithSummary("Apply for a class and hold a seat")
         .WithTags("Holds")
         .Produces<ApplyHoldResponse>(StatusCodes.Status201Created)
         .Produces<ErrorResponse>(StatusCodes.Status404NotFound)
-        .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
+        .Produces<ErrorResponse>(StatusCodes.Status409Conflict)
+        .Produces<ErrorResponse>(StatusCodes.Status429TooManyRequests);
   }
 
   private static async Task<IResult> Handle(

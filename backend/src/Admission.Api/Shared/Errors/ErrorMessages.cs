@@ -11,5 +11,6 @@ public static class ErrorMessages
   public const string ClassNotFound = "class-টি খুঁজে পাওয়া যায়নি।";
   public const string ValidationError = "দেওয়া তথ্যে ভুল আছে। অনুগ্রহ করে যাচাই করুন।";
   public const string InvalidStudentId = "জন্ম নিবন্ধন নম্বর ১৭ অঙ্কের হতে হবে।";
+  public const string RateLimited = "অল্প সময়ে অনেকবার চেষ্টা করা হয়েছে। একটু পর আবার চেষ্টা করুন।";
   public const string InternalError = "সার্ভারে কোনো সমস্যা হয়েছে। আবার চেষ্টা করুন।";
 }

@@ -10,6 +10,7 @@ public static class SharedMiddleware
     app.UseMiddleware<RequestIdMiddleware>();
     app.UseExceptionHandler();
     app.UseCors("cors");
+    app.UseRateLimiter();
     return app;
   }
 }

@@ -5,6 +5,7 @@ using Admission.Common;
 using Admission.Common.Http;
 using Admission.Common.OpenApi;
 using Admission.Common.Options;
+using Admission.Common.RateLimiting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Http.Json;
@@ -19,6 +20,7 @@ builder.Services
     .AddPersistence(builder.Configuration)
     .AddSharedInfrastructure(builder.Configuration)
     .AddApiDocumentation()
+    .AddRequestRateLimiting()
     .AddClassesModule()
     .AddHoldsModule();
 

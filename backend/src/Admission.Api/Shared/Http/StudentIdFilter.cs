@@ -29,6 +29,6 @@ public sealed class StudentIdFilter : IEndpointFilter
     return await next(context);
   }
 
-  private static bool IsValidStudentId(string? studentId) =>
+  public static bool IsValidStudentId(string? studentId) =>
       studentId is { Length: ExpectedLength } && studentId.All(c => c is >= '0' and <= '9');
 }

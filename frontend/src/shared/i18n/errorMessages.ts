@@ -11,6 +11,7 @@ export const errorMessages: Record<string, string> = {
   HOLD_NOT_FOUND: messages.errors.holdNotFound,
   HOLD_CANCELLED: messages.errors.holdCancelled,
   HOLD_ALREADY_CONFIRMED: messages.errors.holdAlreadyConfirmed,
+  RATE_LIMITED: messages.errors.rateLimited,
   NETWORK: messages.errors.network,
 }
 

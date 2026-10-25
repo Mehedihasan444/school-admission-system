@@ -15,6 +15,7 @@ describe("toMessage", () => {
     ["HOLD_NOT_FOUND", messages.errors.holdNotFound],
     ["HOLD_CANCELLED", messages.errors.holdCancelled],
     ["HOLD_ALREADY_CONFIRMED", messages.errors.holdAlreadyConfirmed],
+    ["RATE_LIMITED", messages.errors.rateLimited],
     ["NETWORK", messages.errors.network],
   ])("maps %s to its Bangla message", (code, expected) => {
     expect(toMessage(new ApiError(400, code, "server text"))).toBe(expected)

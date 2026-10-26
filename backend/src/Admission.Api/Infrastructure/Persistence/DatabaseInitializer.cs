@@ -1,3 +1,4 @@
+using Admission.Common.Options;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -97,5 +98,8 @@ public static class WebApplicationExtensions
     var db = scope.ServiceProvider.GetRequiredService<AdmissionDbContext>();
     var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
     await initializer.InitializeAsync(db, logger, ct);
+
+    if (scope.ServiceProvider.GetRequiredService<AdmissionOptions>().SeedDemoData)
+      await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().SeedAsync(ct);
   }
 }

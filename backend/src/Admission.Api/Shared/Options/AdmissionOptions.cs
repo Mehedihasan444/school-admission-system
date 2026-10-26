@@ -20,5 +20,7 @@ public sealed class AdmissionOptions
   [Range(1, int.MaxValue)]
   public int ApplyRateLimitWindowSeconds { get; set; } = 10;
 
+  public bool SeedDemoData { get; set; }
+
   public string[] CorsAllowedOrigins { get; set; } = ["http://localhost:3000"];
 }

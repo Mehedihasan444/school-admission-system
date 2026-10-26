@@ -22,6 +22,7 @@ public static class PersistenceModule
     }, ServiceLifetime.Scoped);
 
     services.AddSingleton<DatabaseInitializer>();
+    services.AddScoped<DemoDataSeeder>();
 
     return services;
   }

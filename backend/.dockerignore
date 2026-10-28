@@ -1,5 +1,5 @@
-/bin/
-/obj/
+**/bin/
+**/obj/
 /out/
 /publish/
 *.dll
@@ -10,3 +10,4 @@
 *.nupkg
 *.snupkg
 .nuget/
+TestResults/

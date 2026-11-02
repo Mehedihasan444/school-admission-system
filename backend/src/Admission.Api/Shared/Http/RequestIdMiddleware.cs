@@ -5,6 +5,9 @@ public sealed class RequestIdMiddleware(RequestDelegate next, ILogger<RequestIdM
   public const string HeaderName = "X-Request-Id";
   private const int MaxLength = 64;
 
+  private static readonly Func<ILogger, string, IDisposable?> beginRequestScope =
+      LoggerMessage.DefineScope<string>("Request {RequestId}");
+
   public async Task InvokeAsync(HttpContext context)
   {
     var incoming = context.Request.Headers[HeaderName].ToString();
@@ -18,7 +21,7 @@ public sealed class RequestIdMiddleware(RequestDelegate next, ILogger<RequestIdM
       return Task.CompletedTask;
     });
 
-    using (logger.BeginScope(new Dictionary<string, object> { ["RequestId"] = requestId }))
+    using (beginRequestScope(logger, requestId))
     {
       await next(context);
     }

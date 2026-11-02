@@ -10,5 +10,6 @@ public static class LoggingModule
             options.UseUtcTimestamp = true;
             options.TimestampFormat = "yyyy-MM-ddTHH:mm:ssZ ";
           })
+          .AddFilter("Microsoft.AspNetCore", LogLevel.Warning)
           .AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning);
 }

@@ -56,7 +56,7 @@ public class OpenApiTests(PostgresFixture fixture) : PostgresTestBase(fixture)
   private async Task<JsonElement> GetDocumentAsync()
   {
     var json = await Factory.CreateClient().GetStringAsync("/openapi/v1.json");
-    return JsonDocument.Parse(json).RootElement;
+    return JsonElement.Parse(json);
   }
 
   private static bool DocumentsStudentHeader(JsonElement operation) =>

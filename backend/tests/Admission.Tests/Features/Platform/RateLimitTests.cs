@@ -25,7 +25,7 @@ public class RateLimitTests(PostgresFixture fixture) : PostgresTestBase(fixture)
 
     Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
     Assert.NotNull(limited.Headers.RetryAfter);
-    var body = JsonDocument.Parse(await limited.Content.ReadAsStringAsync()).RootElement;
+    var body = JsonElement.Parse(await limited.Content.ReadAsStringAsync());
     Assert.Equal("RATE_LIMITED", body.GetProperty("error").GetProperty("code").GetString());
   }
 

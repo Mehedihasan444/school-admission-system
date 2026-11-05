@@ -1,0 +1,105 @@
+# Architecture
+
+```mermaid
+flowchart LR
+  B[Browser<br/>React] -->|REST, polling| A1[API process 1]
+  B -.-> A2[API process 2<br/>optional]
+  A1 --> P[(PostgreSQL)]
+  A2 --> P
+  A1 --- W1[Expiry worker]
+  A2 --- W2[Expiry worker]
+```
+
+The API keeps no seat state in memory. Any number of processes can run against one database.
+
+## Code structure
+
+Code is grouped by feature. `Features/Classes` and `Features/Holds` do not reference each other; what they share lives in `Domain` or `Shared`.
+
+A request passes through three steps:
+
+1. The **endpoint** reads the request and calls one handler.
+2. The **handler** or query service applies the rules and talks to the database.
+3. Rule violations are thrown as `AppException` and turned into one error format by `GlobalExceptionHandler`.
+
+`Domain` has no dependency on EF Core or ASP.NET Core.
+
+## Data model
+
+```mermaid
+erDiagram
+  classes ||--o{ holds : has
+  classes {
+    uuid id PK
+    text name
+    int total_seats
+    timestamptz created_at
+  }
+  holds {
+    uuid id PK
+    uuid class_id FK
+    char student_id "17 digits"
+    text status
+    timestamptz created_at
+    timestamptz expires_at
+    timestamptz confirmed_at
+    timestamptz cancelled_at
+  }
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> HELD: apply
+  HELD --> CONFIRMED: pay in time
+  HELD --> CANCELLED: cancel
+  HELD --> EXPIRED: time runs out
+```
+
+`CONFIRMED`, `CANCELLED` and `EXPIRED` are final. After a cancelled or expired hold the student can apply again.
+
+## Preventing overbooking
+
+The rule is `held + confirmed <= total_seats`, whatever the load and however many API processes are running.
+
+```mermaid
+sequenceDiagram
+  participant A as Request A
+  participant DB as PostgreSQL
+  participant B as Request B
+  A->>DB: BEGIN, SELECT class FOR UPDATE
+  B->>DB: BEGIN, SELECT class FOR UPDATE
+  Note over B,DB: B waits for the row lock
+  A->>DB: count active holds, 1 seat left
+  A->>DB: INSERT hold, COMMIT
+  DB-->>B: lock acquired
+  B->>DB: count active holds, 0 seats left
+  B->>DB: ROLLBACK, 409 CLASS_FULL
+```
+
+- **Row lock per class.** Applications for one class run one after another. Different classes do not block each other.
+- **Clock is read after the lock.** A request may wait for the lock, and an older timestamp could treat an expired hold as active.
+- **Partial unique index.** `(class_id, student_id) WHERE status IN ('HELD','CONFIRMED')` lets the database itself reject a second active application.
+- **Confirm and cancel are single conditional updates.** `UPDATE ... WHERE status = 'HELD' AND expires_at > now` means only one of two competing requests can win. Confirming twice returns the same result.
+
+## Expiry
+
+A `HELD` row whose `expires_at` has passed is treated as expired by every read and write, so a late or stopped worker cannot cause a wrong result. The worker updates those rows in bulk every few seconds.
+
+## Decisions and trade-offs
+
+| Decision | Reason | Cost |
+|---|---|---|
+| Row lock instead of an in-process lock | Works with several API processes | Applications for one class are serialised |
+| Count seats from `holds` instead of storing a counter | A counter can drift from the real rows | One count query per read, backed by an index |
+| Polling instead of WebSockets | Simple, stateless and enough for seat counts | Updates can be a few seconds late |
+| `404` for another student's hold | A `403` would reveal that the hold exists | Harder to tell apart when debugging |
+| Rate limit per student ID, then IP | Many families can share one school or cafe IP | A caller who invents new IDs is not stopped, and each process counts separately |
+| Server time from the `Date` header for the countdown | Device clocks can be wrong | Accurate to about one second |
+
+## Startup
+
+On start the API waits for PostgreSQL, takes an advisory lock, applies migrations and, if enabled, adds sample classes to an empty database. The locks keep two processes that start together from doing this twice.
+
+## Logging
+
+Every response carries `X-Request-Id`, and the same value appears in the log lines of that request. A client can send its own value of up to 64 letters, digits, `-` or `_`. Hold events are logged with hold and class IDs, never with student IDs.

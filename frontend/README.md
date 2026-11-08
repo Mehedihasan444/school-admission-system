@@ -1,21 +1,23 @@
-# React + TypeScript + Vite + shadcn/ui
+# Admission web app
 
-This is a template for a new Vite project with React, TypeScript, and shadcn/ui.
-
-## Adding components
-
-To add components to your app, run the following command:
+React and TypeScript client for the School Admission API. See the [main README](../README.md) for the full system.
 
 ```bash
-npx shadcn@latest add button
+pnpm install
+pnpm dev      # http://localhost:5173, expects the API on http://localhost:8080
 ```
 
-This will place the ui components in the `src/components` directory.
+When running outside Docker, add `http://localhost:5173` to `CORS_ALLOWED_ORIGINS` on the API.
 
-## Using components
+| Command | Purpose |
+|---|---|
+| `pnpm test` | Unit and component tests |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | TypeScript |
+| `pnpm format:check` | Prettier |
+| `pnpm build` | Production build |
 
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button"
-```
+- `features/` holds the student, class and hold features. Each exposes its public parts through `index.ts`.
+- `shared/` holds the API client, Bangla text and common hooks.
+- `components/ui/` holds generic shadcn/ui primitives.
+- `public/config.js` sets the API address at runtime, so one image works in every environment.

@@ -1,103 +1,114 @@
 # School Admission System
 
-Seat hold -> confirm -> expire admission system. First-come, first-served class seats with PostgreSQL-enforced concurrency, .NET 10 backend, and React 19 frontend.
+[![CI](https://github.com/Mehedihasan444/school-admission-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Mehedihasan444/school-admission-system/actions/workflows/ci.yml)
 
-## Stack
+First-come, first-served school admission that never sells the same seat twice.
 
-- **Backend**: ASP.NET Core 10, EF Core 10, Npgsql, PostgreSQL 16
-- **Frontend**: React 19, TypeScript, TanStack Query, Vite, shadcn/ui (Tailwind CSS)
-- **Deployment**: Docker Compose (multi-stage builds)
+Applying **holds** a seat for a limited time. Paying the fee **confirms** it. If the fee is not paid in time, the hold **expires** and the seat goes back to the next student.
 
-## Quick Start
+![Class list with live seat counts and a running application](docs/images/app.png)
 
-The only prerequisite is Docker with the Compose plugin. No local .NET or Node installation is needed.
+## Highlights
+
+- **No overbooking.** Seat limits are enforced with PostgreSQL row locks, so they hold across several API processes. A test fires 200 parallel applications at 50 seats and expects exactly 50 to succeed.
+- **Holds expire on their own.** Overdue holds count as expired in every query. A background worker only tidies up the rows.
+- **Live UI.** Seat counts refresh by polling, and the countdown follows the server clock rather than the browser clock.
+- **Documented API.** OpenAPI document plus an interactive reference at `/docs`.
+- **Operations basics.** Request IDs in logs, rate limiting, health checks and non-root API container.
+- **Tested on the real database.** Integration tests run against PostgreSQL in Testcontainers.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Backend | C#, .NET 10, ASP.NET Core Minimal APIs, Entity Framework Core 10 |
+| Database | PostgreSQL 16 |
+| Frontend | React 19, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui |
+| Testing | xUnit, Testcontainers, Vitest, React Testing Library |
+| Delivery | Docker Compose, GitHub Actions |
+
+## Quick start
+
+You only need Docker with the Compose plugin.
 
 ```bash
 docker compose up --build
 ```
 
-- **Frontend**: [http://localhost:3000](http://localhost:3000)
-- **Backend API**: [http://localhost:8080](http://localhost:8080) (Health: `/health`)
-- **Multi-process (Bonus)**: Start a second API instance on `:8081` sharing the same DB:
-  ```bash
-  docker compose --profile multi up --build
-  ```
+| Service | URL |
+|---|---|
+| Web app | http://localhost:3000 |
+| API reference | http://localhost:8080/docs |
+| Health check | http://localhost:8080/health |
 
-Data lives in the named PostgreSQL volume `pgdata`, so it survives `docker compose down` followed by `docker compose up`. Only `docker compose down -v` deletes it.
+An empty database is filled with four sample classes. To try the flow, enter any 17-digit number as the student ID, apply for a class, then pay or let the hold run out.
 
-## Changing Hold Duration
-
-To test seat expiry quickly, override `HOLD_DURATION_SECONDS`:
+To see a hold expire quickly:
 
 ```bash
 HOLD_DURATION_SECONDS=15 docker compose up --build
 ```
 
-## Concurrency and Correctness
+To run a second API process on port 8081 against the same database:
 
-Seat limits are enforced exclusively in **PostgreSQL**. The application uses a row-level lock (`SELECT ... FOR UPDATE`) on the `classes` table during the `Apply` transaction. This ensures that `held + confirmed <= totalSeats` holds even across multiple backend processes.
+```bash
+docker compose --profile multi up --build
+```
 
-- **No in-memory locks**: Stateless, horizontally scalable, and resilient across crashes and restarts.
-- **Derived counts**: Seat counts (`heldSeats`, `confirmedSeats`, `availableSeats`) are derived directly from `holds` rows on every read.
-- **Stale-hold handling**: `HELD` rows where `expires_at <= now` are treated as `EXPIRED` in all logic paths (queries, apply, confirm, cancel), completely independent of the background sweeper.
-- **Background Sweeper**: A lightweight `BackgroundService` runs periodically to update overdue rows to `EXPIRED` for database hygiene.
-- **Partial Unique Index**: A partial unique index `uq_holds_active_student_class` on `(class_id, student_id) WHERE status IN ('HELD', 'CONFIRMED')` provides a secondary database-level guarantee enforcing one active application per student per class.
+Data is kept in the `pgdata` volume. `docker compose down -v` deletes it.
 
-## Configuration (Environment Variables)
+## Documentation
 
-| Variable | Service | Default | Description |
-|---|---|---|---|
-| `ConnectionStrings__Default` | backend | `Host=db;...` | PostgreSQL connection string |
-| `HOLD_DURATION_SECONDS` | backend | `600` | Seconds a seat is reserved (default 10m) |
-| `Admission__ExpirySweepSeconds` | backend | `5` | Sweep interval in seconds for the background worker |
-| `Admission__ExpiryWorkerEnabled` | backend | `true` | Enable or disable the background expiry worker |
-| `CORS_ALLOWED_ORIGINS` | backend | `http://localhost:3000` | Allowed frontend origins (comma-separated) |
-| `API_BASE_URL` | frontend | `http://localhost:8080` | URL of the backend API (injected at runtime via `config.js`) |
+- [Architecture](docs/architecture.md): structure, data model, the concurrency design and its trade-offs
+- [API guide](docs/api.md): endpoints, error codes and example requests
+
+## Configuration
+
+Set these in the shell or in a `.env` file next to `docker-compose.yml`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `HOLD_DURATION_SECONDS` | `600` | How long a seat is held |
+| `SEED_DEMO_DATA` | `true` | Add sample classes to an empty database |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated frontend origins |
+| `API_BASE_URL` | `http://localhost:8080` | API address used by the browser |
+| `ConnectionStrings__Default` | local database | PostgreSQL connection string |
+
+The API also reads these from its own environment. Compose does not pass them through by default.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `Admission__ExpirySweepSeconds` | `5` | How often overdue holds are cleaned up |
+| `Admission__ExpiryWorkerEnabled` | `true` | Turn the cleanup worker on or off |
+| `Admission__ApplyRateLimitPermits` | `10` | Applications allowed per student per window |
+| `Admission__ApplyRateLimitWindowSeconds` | `10` | Length of the rate limit window |
 
 ## Tests
 
-### Backend Integration Tests
-Uses **Testcontainers** to run tests against a real PostgreSQL instance, so Docker must be running. Covers concurrency (50 seats, 200 parallel applies), expiry, idempotency, ownership, and contract validation.
-
 ```bash
-cd backend
-dotnet test
+cd backend && dotnet test        # needs Docker for Testcontainers
+cd frontend && pnpm install && pnpm test
 ```
 
-### Frontend Tests
-Vitest + React Testing Library. Covers countdown logic, error mapping, student identity, and component states.
+CI also checks formatting, lint and types, builds both images and starts the full stack.
 
-```bash
-cd frontend
-npm install
-npm test
-```
-
-For a quick manual check, run `HOLD_DURATION_SECONDS=15 docker compose up --build`, apply for a seat in the UI, and watch the countdown flip the application to `EXPIRED` without a page reload. Paying confirms the seat; cancelling a `HELD` application releases it.
-
-## Folder Layout
-
-The repository follows a modular, feature-based vertical slice architecture:
+## Project structure
 
 ```
 backend/
-├── src/Admission.Api/
-│   ├── Program.cs                         # Composition root only
-│   ├── Domain/                            # Pure C# entities and HoldRules
-│   ├── Infrastructure/Persistence/        # DbContext, Configurations, Migrations, DatabaseInitializer
-│   ├── Features/
-│   │   ├── Classes/                       # Endpoints, Application, Contracts, Validation
-│   │   └── Holds/                         # Endpoints, Application, Contracts, Expiry
-│   └── Shared/                            # Errors, Http, Options, Middleware
-└── tests/Admission.Tests/                 # Concurrency, Contract, Expiry, and Unit tests
-
-frontend/
-├── src/
-│   ├── app/                               # App, AppProviders, runtimeConfig
-│   ├── components/ui/                     # shadcn/ui generic primitives
-│   ├── features/
-│   │   ├── student/                       # Student identity bar, storage, validation
-│   │   ├── classes/                       # Class grid, cards, creation form, API
-│   │   └── holds/                         # Hold cards, status badges, countdown, actions
-│   └── shared/                            # API client, Bangla i18n, error mapping, countdown hook
+  src/Admission.Api/
+    Domain/                      entities and pure rules
+    Features/Classes|Holds/      endpoints, handlers and contracts per feature
+    Infrastructure/Persistence/  EF Core, migrations, demo data
+    Shared/                      errors, logging, rate limiting, API docs
+  tests/Admission.Tests/
+frontend/src/
+  features/student|classes|holds/
+  shared/                        API client, Bangla text, hooks
+  components/ui/                 shadcn/ui primitives
 ```
+
+## Known limits
+
+- There is no login. The `X-Student-Id` header is trusted, so this is not ready for public use as it stands.
+- Payment is simulated. Confirming a hold means the fee was paid.

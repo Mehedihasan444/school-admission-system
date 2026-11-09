@@ -9,6 +9,8 @@ public sealed class AdmissionDbContext : DbContext
 
   public DbSet<ClassEntity> Classes => Set<ClassEntity>();
   public DbSet<Hold> Holds => Set<Hold>();
+  public DbSet<User> Users => Set<User>();
+  public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

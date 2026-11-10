@@ -32,6 +32,18 @@ public sealed class AppException(int status, string code, string message) : Exce
   public static AppException HoldAlreadyConfirmed() =>
       new(409, ErrorCodes.HoldAlreadyConfirmed, ErrorMessages.HoldAlreadyConfirmed);
 
+  public static AppException Unauthenticated() =>
+      new(401, ErrorCodes.Unauthenticated, ErrorMessages.Unauthenticated);
+
+  public static AppException InvalidCredentials() =>
+      new(401, ErrorCodes.InvalidCredentials, ErrorMessages.InvalidCredentials);
+
+  public static AppException EmailTaken() =>
+      new(409, ErrorCodes.EmailTaken, ErrorMessages.EmailTaken);
+
+  public static AppException StudentIdTaken() =>
+      new(409, ErrorCodes.StudentIdTaken, ErrorMessages.StudentIdTaken);
+
   public static AppException InternalError() =>
       new(500, ErrorCodes.InternalError, ErrorMessages.InternalError);
 }

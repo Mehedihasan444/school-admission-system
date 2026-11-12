@@ -47,7 +47,8 @@ public static class SharedInfrastructureModule
           {
             policy.WithOrigins(LoadAllowedOrigins(configuration))
                     .AllowAnyHeader()
-                    .AllowAnyMethod();
+                    .AllowAnyMethod()
+                    .AllowCredentials();
           });
     });
 

@@ -1,3 +1,5 @@
+using Admission.Common.Auth;
+using Admission.Features.Auth;
 using Admission.Features.Classes;
 using Admission.Features.Holds;
 using Admission.Infrastructure.Persistence;
@@ -19,8 +21,10 @@ builder.Logging.AddAppLogging();
 builder.Services
     .AddPersistence(builder.Configuration)
     .AddSharedInfrastructure(builder.Configuration)
+    .AddAppAuthentication(builder.Configuration)
     .AddApiDocumentation()
     .AddRequestRateLimiting()
+    .AddAuthModule()
     .AddClassesModule()
     .AddHoldsModule();
 
@@ -32,6 +36,9 @@ builder.Services.Configure<JsonOptions>(options =>
       new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper));
 });
 
+// Malformed JSON should reach our exception handler in every environment.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+
 var app = builder.Build();
 
 // Validate configured options and fail fast instead of on the first request.
@@ -39,8 +46,9 @@ _ = app.Services.GetRequiredService<IOptions<AdmissionOptions>>().Value;
 
 var logger = app.Services.GetRequiredService<ILogger<DatabaseInitializer>>();
 await app.InitializeDatabaseAsync(logger, app.Lifetime.ApplicationStopping);
+await app.EnsureAdminAccountAsync(app.Lifetime.ApplicationStopping);
 app.UseSharedMiddleware();
-app.MapClassesEndpoints().MapHoldsEndpoints();
+app.MapAuthEndpoints().MapClassesEndpoints().MapHoldsEndpoints();
 app.MapApiDocumentation();
 app.MapGet("/health", HealthEndpoint.Handle).ExcludeFromDescription();
 app.Run();

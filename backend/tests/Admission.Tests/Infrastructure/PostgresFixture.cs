@@ -97,5 +97,6 @@ public abstract class PostgresTestBase : IAsyncLifetime
     await using var context = Fixture.CreateDbContext();
     await context.Database.ExecuteSqlRawAsync("DELETE FROM holds;");
     await context.Database.ExecuteSqlRawAsync("DELETE FROM classes;");
+    await context.Database.ExecuteSqlRawAsync("DELETE FROM users;");
   }
 }

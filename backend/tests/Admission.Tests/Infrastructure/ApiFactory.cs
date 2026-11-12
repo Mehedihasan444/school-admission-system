@@ -25,6 +25,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     // be in place before the host is built.
     Environment.SetEnvironmentVariable("ConnectionStrings__Default", _fixture.ConnectionString);
     Environment.SetEnvironmentVariable("HOLD_DURATION_SECONDS", "1");
+    Environment.SetEnvironmentVariable("Auth__SigningKey", TestTokens.SigningKey);
+    Environment.SetEnvironmentVariable("Auth__AdminEmail", TestAccounts.AdminEmail);
+    Environment.SetEnvironmentVariable("Auth__AdminPassword", TestAccounts.Password);
     Environment.SetEnvironmentVariable("Admission__ExpiryWorkerEnabled", "false");
   }
 

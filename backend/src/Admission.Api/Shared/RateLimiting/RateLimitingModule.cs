@@ -4,6 +4,7 @@ using Admission.Common.Errors;
 using Admission.Common.Http;
 using Admission.Common.Options;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 
 namespace Admission.Common.RateLimiting;
 
@@ -13,6 +14,7 @@ public static class RateLimitingModule
       services.AddRateLimiter(options =>
       {
         options.AddPolicy(RateLimitPolicies.Apply, CreateApplyPartition);
+        options.AddPolicy(RateLimitPolicies.Auth, CreateAuthPartition);
         options.OnRejected = WriteRejectionAsync;
       });
 
@@ -27,14 +29,27 @@ public static class RateLimitingModule
     });
   }
 
+  private static RateLimitPartition<string> CreateAuthPartition(HttpContext context)
+  {
+    var settings = context.RequestServices.GetRequiredService<IOptions<AuthOptions>>().Value;
+
+    return RateLimitPartition.GetFixedWindowLimiter(GetIpKey(context), _ => new FixedWindowRateLimiterOptions
+    {
+      PermitLimit = settings.RateLimitPermits,
+      Window = TimeSpan.FromSeconds(settings.RateLimitWindowSeconds)
+    });
+  }
+
   // Many guardians can share one school or cafe IP, so the student id comes first.
   private static string GetClientKey(HttpContext context)
   {
     var studentId = context.Request.Headers[StudentIdFilter.HeaderName].ToString();
     return StudentIdFilter.IsValidStudentId(studentId)
         ? $"student:{studentId}"
-        : $"ip:{context.Connection.RemoteIpAddress}";
+        : GetIpKey(context);
   }
+
+  private static string GetIpKey(HttpContext context) => $"ip:{context.Connection.RemoteIpAddress}";
 
   private static async ValueTask WriteRejectionAsync(OnRejectedContext context, CancellationToken ct)
   {

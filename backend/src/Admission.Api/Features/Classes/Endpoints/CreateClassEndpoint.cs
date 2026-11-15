@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Admission.Common.Auth;
 using Admission.Common.Errors;
 using Admission.Features.Classes.Application;
 using Admission.Features.Classes.Contracts;
@@ -18,6 +19,7 @@ public static class CreateClassEndpoint
 {
   public static void Map(IEndpointRouteBuilder app) =>
       app.MapPost("/classes", Handle)
+        .RequireAdmin()
         .WithName("CreateClass")
         .WithSummary("Create a class with a fixed number of seats")
         .WithTags("Classes")

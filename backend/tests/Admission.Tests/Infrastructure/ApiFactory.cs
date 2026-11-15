@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
+using System.Net.Http.Headers;
 using Admission.Common.Options;
+using Admission.Domain;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -61,14 +63,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 }
 
 /// <summary>
-/// Sets the <c>X-Student-Id</c> header for every request from this client.
+/// Signs every request from this client in as a student.
 /// </summary>
 public static class HttpClientExtensions
 {
   public static HttpClient WithStudentId(this HttpClient client, string studentId)
   {
-    client.DefaultRequestHeaders.Remove("X-Student-Id");
-    client.DefaultRequestHeaders.Add("X-Student-Id", studentId);
+    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TestTokens.ForStudent(studentId));
+    return client;
+  }
+
+  public static HttpClient WithRole(this HttpClient client, UserRole role)
+  {
+    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TestTokens.ForRole(role));
     return client;
   }
 }

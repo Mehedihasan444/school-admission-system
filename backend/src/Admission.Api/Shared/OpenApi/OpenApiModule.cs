@@ -10,7 +10,8 @@ public static class OpenApiModule
   public static IServiceCollection AddApiDocumentation(this IServiceCollection services) =>
       services.AddOpenApi(options =>
       {
-        options.AddOperationTransformer<StudentIdHeaderTransformer>();
+        options.AddDocumentTransformer<BearerSecurityTransformer>();
+        options.AddOperationTransformer<BearerSecurityTransformer>();
         options.AddDocumentTransformer((document, _, _) =>
         {
           document.Info.Title = Title;

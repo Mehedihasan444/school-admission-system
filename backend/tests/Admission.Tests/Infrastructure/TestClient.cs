@@ -1,8 +1,11 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Admission.Domain;
 using Admission.Features.Classes.Contracts;
 using Admission.Features.Holds.Contracts;
+using Admission.Tests.Infrastructure;
 
 namespace Admission.Tests;
 
@@ -23,14 +26,22 @@ public sealed class TestClient
 
   public async Task<ClassResponse> CreateClassAsync(string name, int totalSeats)
   {
-    var resp = await _http.PostAsJsonAsync("/classes", new { name, totalSeats });
+    var resp = await CreateClassRawAsync(name, totalSeats);
     resp.EnsureSuccessStatusCode();
     return await resp.Content.ReadFromJsonAsync<ClassResponse>(JsonSerializerOptions)
         ?? throw new InvalidOperationException("Empty response body for POST /classes");
   }
 
-  public async Task<HttpResponseMessage> CreateClassRawAsync(string name, int totalSeats) =>
-      await _http.PostAsJsonAsync("/classes", new { name, totalSeats });
+  /// <summary>Always runs as an admin, whoever the client is signed in as.</summary>
+  public async Task<HttpResponseMessage> CreateClassRawAsync(string name, int totalSeats)
+  {
+    using var request = new HttpRequestMessage(HttpMethod.Post, "/classes")
+    {
+      Content = JsonContent.Create(new { name, totalSeats })
+    };
+    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", TestTokens.ForRole(UserRole.Admin));
+    return await _http.SendAsync(request);
+  }
 
   public async Task<List<ClassResponse>> ListClassesAsync()
   {

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Routing;
 namespace Admission.Features.Holds.Endpoints;
 
 /// <summary>
-/// <c>GET /holds/{holdId}</c>. No <c>X-Student-Id</c> required.
+/// <c>GET /holds/{holdId}</c>. Public.
 /// </summary>
 public static class GetHoldEndpoint
 {

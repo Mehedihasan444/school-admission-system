@@ -1,4 +1,4 @@
-using Admission.Common.Http;
+using Admission.Common.Auth;
 using Admission.Features.Holds.Application;
 using Admission.Features.Holds.Contracts;
 using Microsoft.AspNetCore.Http;
@@ -7,14 +7,14 @@ using Microsoft.AspNetCore.Routing;
 namespace Admission.Features.Holds.Endpoints;
 
 /// <summary>
-/// <c>GET /me/holds</c>. Requires <c>X-Student-Id</c>.
+/// <c>GET /me/holds</c>. Students only.
 /// </summary>
 public static class MyHoldsEndpoint
 {
   public static void Map(IEndpointRouteBuilder app)
   {
     app.MapGet("/me/holds", Handle)
-        .RequireStudentId()
+        .RequireStudent()
         .WithName("ListMyHolds")
         .WithSummary("List the applications of the current student")
         .WithTags("Holds")
@@ -22,11 +22,11 @@ public static class MyHoldsEndpoint
   }
 
   private static async Task<IResult> Handle(
-      StudentIdContext studentIdContext,
+      CurrentUser currentUser,
       HoldQueryService query,
       CancellationToken ct)
   {
-    var response = await query.GetMyHoldsAsync(studentIdContext.StudentId!, ct);
+    var response = await query.GetMyHoldsAsync(currentUser.StudentId, ct);
     return Results.Ok(response);
   }
 }

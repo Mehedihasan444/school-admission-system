@@ -24,13 +24,13 @@ public class OpenApiTests(PostgresFixture fixture) : PostgresTestBase(fixture)
   }
 
   [Fact]
-  public async Task StudentHeaderIsDocumentedOnlyWhereItIsRequired()
+  public async Task SignInIsDocumentedOnlyWhereItIsRequired()
   {
     var paths = (await GetDocumentAsync()).GetProperty("paths");
 
-    Assert.True(DocumentsStudentHeader(paths.GetProperty("/me/holds").GetProperty("get")));
-    Assert.True(DocumentsStudentHeader(paths.GetProperty("/classes/{classId}/holds").GetProperty("post")));
-    Assert.False(DocumentsStudentHeader(paths.GetProperty("/holds/{holdId}").GetProperty("get")));
+    Assert.True(RequiresSignIn(paths.GetProperty("/me/holds").GetProperty("get")));
+    Assert.True(RequiresSignIn(paths.GetProperty("/classes/{classId}/holds").GetProperty("post")));
+    Assert.False(RequiresSignIn(paths.GetProperty("/holds/{holdId}").GetProperty("get")));
   }
 
   [Fact]
@@ -59,7 +59,6 @@ public class OpenApiTests(PostgresFixture fixture) : PostgresTestBase(fixture)
     return JsonElement.Parse(json);
   }
 
-  private static bool DocumentsStudentHeader(JsonElement operation) =>
-      operation.TryGetProperty("parameters", out var parameters) &&
-      parameters.EnumerateArray().Any(p => p.GetProperty("name").GetString() == "X-Student-Id");
+  private static bool RequiresSignIn(JsonElement operation) =>
+      operation.TryGetProperty("security", out var security) && security.GetArrayLength() > 0;
 }

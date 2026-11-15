@@ -1,5 +1,5 @@
 using Admission.Common.Errors;
-using Admission.Common.Http;
+using Admission.Common.Auth;
 using Admission.Features.Holds.Application;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -7,14 +7,14 @@ using Microsoft.AspNetCore.Routing;
 namespace Admission.Features.Holds.Endpoints;
 
 /// <summary>
-/// <c>DELETE /holds/{holdId}</c>. Requires <c>X-Student-Id</c>. Success: 204 no body.
+/// <c>DELETE /holds/{holdId}</c>. Students only. Success: 204 no body.
 /// </summary>
 public static class CancelHoldEndpoint
 {
   public static void Map(IEndpointRouteBuilder app)
   {
     app.MapDelete("/holds/{holdId}", Handle)
-        .RequireStudentId()
+        .RequireStudent()
         .WithName("CancelHold")
         .WithSummary("Cancel a hold and release its seat")
         .WithTags("Holds")
@@ -25,11 +25,11 @@ public static class CancelHoldEndpoint
 
   private static async Task<IResult> Handle(
       string holdId,
-      StudentIdContext studentIdContext,
+      CurrentUser currentUser,
       CancelHoldHandler handler,
       CancellationToken ct)
   {
-    await handler.Handle(holdId, studentIdContext.StudentId!, ct);
+    await handler.Handle(holdId, currentUser.StudentId, ct);
     return Results.NoContent();
   }
 }

@@ -1,5 +1,4 @@
 using Admission.Common.Errors;
-using Admission.Common.Http;
 using Admission.Common.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -35,9 +34,6 @@ public static class SharedInfrastructureModule
     });
 
     services.AddSingleton(TimeProvider.System);
-    // Scoped: each request gets its own validated student id.
-    services.AddScoped<StudentIdContext>();
-    services.AddHttpContextAccessor();
     services.AddExceptionHandler<GlobalExceptionHandler>();
     services.AddProblemDetails();
 

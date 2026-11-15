@@ -1,7 +1,8 @@
 using System.Globalization;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Admission.Common.Errors;
-using Admission.Common.Http;
+using Admission.Common.Auth;
 using Admission.Common.Options;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
@@ -43,10 +44,8 @@ public static class RateLimitingModule
   // Many guardians can share one school or cafe IP, so the student id comes first.
   private static string GetClientKey(HttpContext context)
   {
-    var studentId = context.Request.Headers[StudentIdFilter.HeaderName].ToString();
-    return StudentIdFilter.IsValidStudentId(studentId)
-        ? $"student:{studentId}"
-        : GetIpKey(context);
+    var studentId = context.User.FindFirstValue(AppClaims.StudentId);
+    return studentId is null ? GetIpKey(context) : $"student:{studentId}";
   }
 
   private static string GetIpKey(HttpContext context) => $"ip:{context.Connection.RemoteIpAddress}";

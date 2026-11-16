@@ -20,6 +20,7 @@ public static class AuthModule
           .AddScoped<LoginHandler>()
           .AddScoped<RefreshSessionHandler>()
           .AddScoped<CurrentUserQuery>()
+          .AddScoped<CreateStaffHandler>()
           .AddScoped<AdminAccountInitializer>();
 
   public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
@@ -29,6 +30,7 @@ public static class AuthModule
     RefreshEndpoint.Map(app);
     LogoutEndpoint.Map(app);
     MeEndpoint.Map(app);
+    CreateStaffEndpoint.Map(app);
     return app;
   }
 

@@ -13,7 +13,7 @@ function renderCard(hold: MyHold): void {
 
   render(
     <QueryClientProvider client={queryClient}>
-      <HoldCard hold={hold} studentId="20152691234567890" />
+      <HoldCard hold={hold} />
     </QueryClientProvider>
   )
 }

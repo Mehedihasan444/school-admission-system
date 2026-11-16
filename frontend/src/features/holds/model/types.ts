@@ -19,16 +19,6 @@ export interface MyHold {
   expiresAt: string
 }
 
-export interface ApplyHoldInput {
-  classId: string
-  studentId: string
-}
-
-export interface HoldActionInput {
-  holdId: string
-  studentId: string
-}
-
 export interface HoldActions {
   canConfirm: boolean
   canCancel: boolean

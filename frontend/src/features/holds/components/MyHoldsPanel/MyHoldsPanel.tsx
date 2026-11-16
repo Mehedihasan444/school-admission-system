@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ClipboardList, AlertCircle, RefreshCw } from "lucide-react"
+import { ClipboardList, RefreshCw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -9,10 +9,6 @@ import { useMyHolds } from "@/features/holds/hooks/useMyHolds"
 import type { MyHold } from "@/features/holds/model/types"
 import { InlineError } from "@/shared/components/InlineError"
 import { messages } from "@/shared/i18n/messages.bn"
-
-export interface MyHoldsPanelProps {
-  studentId: string | null
-}
 
 const MAX_VISIBLE_INACTIVE = 5
 
@@ -54,30 +50,9 @@ function LoadingHolds() {
   )
 }
 
-export function MyHoldsPanel({ studentId }: MyHoldsPanelProps) {
-  const holdsQuery = useMyHolds(studentId)
+export function MyHoldsPanel() {
+  const holdsQuery = useMyHolds()
   const [showMore, setShowMore] = useState(false)
-
-  if (studentId === null) {
-    return (
-      <section className="flex flex-col gap-4" aria-labelledby="holds-heading">
-        <div className="flex flex-row items-center justify-between">
-          <h2
-            id="holds-heading"
-            className="text-lg font-semibold tracking-tight"
-          >
-            {messages.holds.heading}
-          </h2>
-        </div>
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed bg-muted/30 px-6 py-10 text-center">
-          <AlertCircle className="size-6 text-muted-foreground/60" />
-          <p className="text-sm font-medium text-muted-foreground">
-            {messages.classes.needStudentId}
-          </p>
-        </div>
-      </section>
-    )
-  }
 
   if (holdsQuery.isLoading) {
     return (
@@ -170,10 +145,10 @@ export function MyHoldsPanel({ studentId }: MyHoldsPanelProps) {
 
       <div className="flex flex-col gap-3">
         {activeHolds.map((hold) => (
-          <HoldCard key={hold.holdId} hold={hold} studentId={studentId} />
+          <HoldCard key={hold.holdId} hold={hold} />
         ))}
         {visibleInactive.map((hold) => (
-          <HoldCard key={hold.holdId} hold={hold} studentId={studentId} />
+          <HoldCard key={hold.holdId} hold={hold} />
         ))}
       </div>
 

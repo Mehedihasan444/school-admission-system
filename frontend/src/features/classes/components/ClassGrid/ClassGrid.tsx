@@ -9,11 +9,10 @@ import { messages } from "@/shared/i18n/messages.bn"
 import { RefreshCw } from "lucide-react"
 
 export interface ClassGridProps {
-  studentId: string | null
-  applyingClassId: string | null
-  onApply: (classId: string) => void
-  allHolds: MyHold[]
-  inlineError?: string | null
+  /** Leave out for people who only look at the classes. */
+  onApply?: (classId: string) => void
+  applyingClassId?: string | null
+  allHolds?: MyHold[]
 }
 
 function LoadingCards() {
@@ -46,11 +45,9 @@ function LoadingCards() {
 }
 
 export function ClassGrid({
-  studentId,
-  applyingClassId,
   onApply,
-  allHolds,
-  inlineError,
+  applyingClassId = null,
+  allHolds = [],
 }: ClassGridProps) {
   const classesQuery = useClasses()
 
@@ -105,15 +102,10 @@ export function ClassGrid({
               <ClassCard
                 key={classSummary.id}
                 classSummary={classSummary}
-                canApply={studentId !== null && applyState === "CAN_APPLY"}
+                canApply={applyState === "CAN_APPLY"}
                 isApplying={applyingClassId === classSummary.id}
                 applicationStatus={applicationStatus}
                 onApply={onApply}
-                inlineError={
-                  inlineError && applyingClassId === classSummary.id
-                    ? inlineError
-                    : null
-                }
               />
             )
           })}

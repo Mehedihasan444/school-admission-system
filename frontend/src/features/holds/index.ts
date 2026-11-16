@@ -9,4 +9,4 @@ export {
   isAwaitingPayment,
   isTerminal,
 } from "./model/types"
-export type { Hold, HoldActionInput, HoldStatus, MyHold } from "./model/types"
+export type { Hold, HoldStatus, MyHold } from "./model/types"

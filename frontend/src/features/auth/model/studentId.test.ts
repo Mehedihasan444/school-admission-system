@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   isValidStudentId,
   normalizeStudentId,
-} from "@/features/student/model/studentId"
+} from "@/features/auth/model/studentId"
 
 describe("isValidStudentId", () => {
   it("accepts exactly 17 digits", () => {

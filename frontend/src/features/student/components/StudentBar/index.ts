@@ -1,1 +1,0 @@
-export { StudentBar } from "./StudentBar"

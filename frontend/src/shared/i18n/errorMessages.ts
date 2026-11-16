@@ -12,6 +12,11 @@ export const errorMessages: Record<string, string> = {
   HOLD_CANCELLED: messages.errors.holdCancelled,
   HOLD_ALREADY_CONFIRMED: messages.errors.holdAlreadyConfirmed,
   RATE_LIMITED: messages.errors.rateLimited,
+  UNAUTHENTICATED: messages.errors.unauthenticated,
+  FORBIDDEN: messages.errors.forbidden,
+  INVALID_CREDENTIALS: messages.errors.invalidCredentials,
+  EMAIL_TAKEN: messages.errors.emailTaken,
+  STUDENT_ID_TAKEN: messages.errors.studentIdTaken,
   NETWORK: messages.errors.network,
 }
 

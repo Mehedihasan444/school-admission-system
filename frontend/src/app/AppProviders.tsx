@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { queryKeys } from "@/shared/api/queryKeys"
+import { getSession, subscribeToSession } from "@/shared/api/session"
 import { ErrorBoundary } from "@/shared/components/ErrorBoundary"
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -14,6 +16,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
         },
       })
   )
+
+  useEffect(() => {
+    let userId = getSession()?.user.id
+    return subscribeToSession(() => {
+      const nextUserId = getSession()?.user.id
+      if (nextUserId !== userId) {
+        userId = nextUserId
+        queryClient.removeQueries({ queryKey: queryKeys.myHolds })
+      }
+    })
+  }, [queryClient])
 
   return (
     <ErrorBoundary>

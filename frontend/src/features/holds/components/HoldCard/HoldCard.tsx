@@ -12,10 +12,9 @@ import { CheckCircle2, Clock, AlertCircle, XCircle } from "lucide-react"
 
 interface HoldCardProps {
   hold: MyHold
-  studentId: string
 }
 
-export function HoldCard({ hold, studentId }: HoldCardProps) {
+export function HoldCard({ hold }: HoldCardProps) {
   const { isExpired, remainingMs } = useCountdown(hold.expiresAt)
   const confirmMutation = useConfirmHold()
   const cancelMutation = useCancelHold()
@@ -26,11 +25,11 @@ export function HoldCard({ hold, studentId }: HoldCardProps) {
   const isBusy = confirmMutation.isPending || cancelMutation.isPending
 
   const handleConfirm = () => {
-    confirmMutation.mutate({ holdId: hold.holdId, studentId })
+    confirmMutation.mutate(hold.holdId)
   }
 
   const handleCancel = () => {
-    cancelMutation.mutate({ holdId: hold.holdId, studentId })
+    cancelMutation.mutate(hold.holdId)
   }
 
   return (

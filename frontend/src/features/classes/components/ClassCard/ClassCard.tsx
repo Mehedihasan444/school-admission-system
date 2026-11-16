@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button"
 import type { ClassSummary } from "@/features/classes/model/types"
 import type { HoldStatus } from "@/features/holds"
 import { cn } from "@/lib/utils"
-import { InlineError } from "@/shared/components/InlineError"
 import { messages } from "@/shared/i18n/messages.bn"
 import { formatNumberBn } from "@/shared/lib/format"
 import { CheckCircle2, Clock, Users } from "lucide-react"
@@ -13,9 +12,7 @@ interface ClassCardProps {
   canApply: boolean
   isApplying: boolean
   applicationStatus: HoldStatus | null
-  onApply: (classId: string) => void
-  inlineError?: string | null
-  onDismissError?: () => void
+  onApply?: (classId: string) => void
 }
 
 export function ClassCard({
@@ -24,8 +21,6 @@ export function ClassCard({
   isApplying,
   applicationStatus,
   onApply,
-  inlineError,
-  onDismissError,
 }: ClassCardProps) {
   const hasActiveApplication =
     applicationStatus === "HELD" || applicationStatus === "CONFIRMED"
@@ -160,33 +155,32 @@ export function ClassCard({
       </div>
 
       {/* Card Action */}
-      <div className="mt-4 flex flex-col gap-2 border-t pt-3">
-        {inlineError ? (
-          <InlineError error={inlineError} onDismiss={onDismissError} />
-        ) : null}
-        <Button
-          type="button"
-          disabled={buttonDisabled}
-          onClick={() => onApply(classSummary.id)}
-          className={cn(
-            "w-full font-medium transition-all",
-            hasActiveApplication && applicationStatus === "CONFIRMED"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
-              : hasActiveApplication && applicationStatus === "HELD"
-                ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                : ""
-          )}
-          variant={
-            hasActiveApplication
-              ? "outline"
-              : classSummary.availableSeats === 0
-                ? "secondary"
-                : "default"
-          }
-        >
-          {buttonLabel}
-        </Button>
-      </div>
+      {onApply ? (
+        <div className="mt-4 flex flex-col gap-2 border-t pt-3">
+          <Button
+            type="button"
+            disabled={buttonDisabled}
+            onClick={() => onApply(classSummary.id)}
+            className={cn(
+              "w-full font-medium transition-all",
+              hasActiveApplication && applicationStatus === "CONFIRMED"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                : hasActiveApplication && applicationStatus === "HELD"
+                  ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                  : ""
+            )}
+            variant={
+              hasActiveApplication
+                ? "outline"
+                : classSummary.availableSeats === 0
+                  ? "secondary"
+                  : "default"
+            }
+          >
+            {buttonLabel}
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }

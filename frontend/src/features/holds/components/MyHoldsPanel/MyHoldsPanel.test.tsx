@@ -35,7 +35,7 @@ function renderPanel(holds: MyHold[] = [], error?: unknown): void {
 
   render(
     <QueryClientProvider client={queryClient}>
-      <MyHoldsPanel studentId="20152691234567890" />
+      <MyHoldsPanel />
     </QueryClientProvider>
   )
 }
@@ -91,17 +91,5 @@ describe("MyHoldsPanel", () => {
   it("shows error state with retry button", () => {
     renderPanel([], new Error("fail"))
     expect(screen.getByText(messages.retry)).toBeInTheDocument()
-  })
-
-  it("prompts for student id when studentId is null", () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    })
-    render(
-      <QueryClientProvider client={queryClient}>
-        <MyHoldsPanel studentId={null} />
-      </QueryClientProvider>
-    )
-    expect(screen.getByText(messages.classes.needStudentId)).toBeInTheDocument()
   })
 })

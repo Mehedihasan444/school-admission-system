@@ -22,7 +22,6 @@ function renderGrid(
   render(
     <QueryClientProvider client={queryClient}>
       <ClassGrid
-        studentId="20152691234567890"
         applyingClassId={null}
         onApply={() => undefined}
         allHolds={[]}

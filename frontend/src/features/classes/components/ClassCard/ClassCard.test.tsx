@@ -85,4 +85,9 @@ describe("ClassCard", () => {
       screen.getByRole("button", { name: messages.classes.apply })
     ).toBeDisabled()
   })
+
+  it("has no button when applying is not possible for the viewer", () => {
+    renderCard({ onApply: undefined })
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
 })

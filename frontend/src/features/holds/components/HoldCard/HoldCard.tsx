@@ -5,6 +5,7 @@ import { useCancelHold } from "@/features/holds/hooks/useCancelHold"
 import { useConfirmHold } from "@/features/holds/hooks/useConfirmHold"
 import type { MyHold } from "@/features/holds/model/types"
 import { cn } from "@/lib/utils"
+import { InlineError } from "@/shared/components/InlineError"
 import { messages } from "@/shared/i18n/messages.bn"
 import { useCountdown } from "@/shared/hooks/useCountdown"
 import { formatExpiryTime, formatRemaining } from "@/shared/lib/format"
@@ -22,13 +23,16 @@ export function HoldCard({ hold }: HoldCardProps) {
   const effective: "HELD" | "CONFIRMED" | "EXPIRED" | "CANCELLED" =
     hold.status === "HELD" && isExpired ? "EXPIRED" : hold.status
   const actions = getHoldActions(effective)
+  const error = confirmMutation.error ?? cancelMutation.error
   const isBusy = confirmMutation.isPending || cancelMutation.isPending
 
   const handleConfirm = () => {
+    cancelMutation.reset()
     confirmMutation.mutate(hold.holdId)
   }
 
   const handleCancel = () => {
+    confirmMutation.reset()
     cancelMutation.mutate(hold.holdId)
   }
 
@@ -140,6 +144,12 @@ export function HoldCard({ hold }: HoldCardProps) {
           </Button>
         </div>
       )}
+
+      {error ? (
+        <div className="mt-3">
+          <InlineError error={error} />
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -58,5 +58,9 @@ jobs:
       - run: docker compose up --build --detach --wait --wait-timeout 180
       - run: curl --fail --silent --show-error http://localhost:8080/classes
       - run: curl --fail --silent --show-error --output /dev/null http://localhost:3000
+      - name: Sign in as the default admin
+        run: |
+          curl --fail --silent --show-error --output /dev/null http://localhost:8080/auth/login \
+            --json '{"email": "admin@school.example", "password": "admin-local-password"}'
       - if: failure()
         run: docker compose logs

@@ -6,34 +6,46 @@ Base URL: `http://localhost:8080`. The interactive reference is at `/docs` and t
 
 ## Endpoints
 
-| Method | Path | Student header | Success |
+| Method | Path | Who | Success |
 |---|---|---|---|
-| `POST` | `/classes` | no | `201` |
-| `GET` | `/classes` | no | `200` |
-| `GET` | `/classes/{classId}` | no | `200` |
-| `POST` | `/classes/{classId}/holds` | yes | `201` |
-| `GET` | `/holds/{holdId}` | no | `200` |
-| `POST` | `/holds/{holdId}/confirm` | yes | `200` |
-| `DELETE` | `/holds/{holdId}` | yes | `204` |
-| `GET` | `/me/holds` | yes | `200` |
+| `POST` | `/auth/register` | anyone | `201` |
+| `POST` | `/auth/login` | anyone | `200` |
+| `POST` | `/auth/refresh` | refresh cookie | `200` |
+| `POST` | `/auth/logout` | anyone | `204` |
+| `GET` | `/auth/me` | signed in | `200` |
+| `POST` | `/users` | admin | `201` |
+| `POST` | `/classes` | admin | `201` |
+| `GET` | `/classes` | anyone | `200` |
+| `GET` | `/classes/{classId}` | anyone | `200` |
+| `POST` | `/classes/{classId}/holds` | student | `201` |
+| `GET` | `/holds/{holdId}` | anyone | `200` |
+| `POST` | `/holds/{holdId}/confirm` | student | `200` |
+| `DELETE` | `/holds/{holdId}` | student | `204` |
+| `GET` | `/me/holds` | student | `200` |
 
-The student header is `X-Student-Id`, a 17-digit birth registration number. Times are UTC in ISO 8601.
+Times are UTC in ISO 8601.
+
+## Signing in
+
+Registering or logging in returns an access token and sets the refresh token as an `HttpOnly` cookie. Send the access token as `Authorization: Bearer <token>`. When it expires, call `/auth/refresh` with the cookie. A refresh token works once, and each refresh sets a new one.
+
+`/auth/register` always creates a student. Admins create `TEACHER` and `ADMIN` accounts with `POST /users`.
 
 ## Example
 
-Create a class:
+Open a student account:
 
 ```bash
-curl -X POST http://localhost:8080/classes \
+curl -X POST http://localhost:8080/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"name": "Class 6 - Morning Shift", "totalSeats": 60}'
+  -d '{"fullName": "Rahim Uddin", "email": "rahim@example.com", "password": "choose-a-password", "studentId": "20151234567890123"}'
 ```
 
-Apply for it, using the `id` from the response:
+Apply for a class, using the `accessToken` from the response and an `id` from `GET /classes`:
 
 ```bash
 curl -X POST http://localhost:8080/classes/{classId}/holds \
-  -H "X-Student-Id: 20151234567890123"
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -50,7 +62,7 @@ Pay the fee before `expiresAt`:
 
 ```bash
 curl -X POST http://localhost:8080/holds/{holdId}/confirm \
-  -H "X-Student-Id: 20151234567890123"
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 ## Errors
@@ -64,13 +76,18 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | Status | Code | When |
 |---|---|---|
 | `400` | `VALIDATION_ERROR` | Missing or invalid request data |
-| `400` | `INVALID_STUDENT_ID` | Header missing or not 17 digits |
+| `400` | `INVALID_STUDENT_ID` | Birth registration number is not 17 digits |
+| `401` | `UNAUTHENTICATED` | Not signed in, or the token has expired |
+| `401` | `INVALID_CREDENTIALS` | Wrong email or password |
+| `403` | `FORBIDDEN` | The role may not do this |
 | `404` | `CLASS_NOT_FOUND` | Unknown class |
 | `404` | `HOLD_NOT_FOUND` | Unknown hold, or a hold of another student |
+| `409` | `EMAIL_TAKEN` | The email already has an account |
+| `409` | `STUDENT_ID_TAKEN` | The birth registration number already has an account |
 | `409` | `CLASS_FULL` | No seat left |
 | `409` | `ALREADY_APPLIED` | The student already has an active hold for the class |
 | `409` | `HOLD_EXPIRED` | The hold ran out |
 | `409` | `HOLD_CANCELLED` | The hold was cancelled |
 | `409` | `HOLD_ALREADY_CONFIRMED` | A confirmed hold cannot be cancelled |
-| `429` | `RATE_LIMITED` | Too many applications, see the `Retry-After` header |
+| `429` | `RATE_LIMITED` | Too many applications or sign-in attempts, see the `Retry-After` header |
 | `500` | `INTERNAL_ERROR` | Unexpected failure |

@@ -14,7 +14,7 @@ The API keeps no seat state in memory. Any number of processes can run against o
 
 ## Code structure
 
-Code is grouped by feature. `Features/Classes` and `Features/Holds` do not reference each other; what they share lives in `Domain` or `Shared`.
+Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`) do not reference each other; what they share lives in `Domain` or `Shared`.
 
 A request passes through three steps:
 
@@ -28,7 +28,24 @@ A request passes through three steps:
 
 ```mermaid
 erDiagram
+  users ||--o{ refresh_tokens : has
   classes ||--o{ holds : has
+  users {
+    uuid id PK
+    text email UK
+    text password_hash
+    text full_name
+    text role "ADMIN, TEACHER, STUDENT"
+    char student_id UK "students only"
+    timestamptz created_at
+  }
+  refresh_tokens {
+    uuid id PK
+    uuid user_id FK
+    char token_hash UK "SHA-256"
+    timestamptz created_at
+    timestamptz expires_at
+  }
   classes {
     uuid id PK
     text name
@@ -47,6 +64,8 @@ erDiagram
   }
 ```
 
+`holds.student_id` holds the same number as `users.student_id`. There is no foreign key, because holds made before accounts existed have no user.
+
 ```mermaid
 stateDiagram-v2
   [*] --> HELD: apply
@@ -56,6 +75,14 @@ stateDiagram-v2
 ```
 
 `CONFIRMED`, `CANCELLED` and `EXPIRED` are final. After a cancelled or expired hold the student can apply again.
+
+## Sign-in and roles
+
+- **Access token.** A JWT that lasts 15 minutes and carries the user ID, role and, for students, the birth registration number. The web app keeps it in memory only.
+- **Refresh token.** A random value in an `HttpOnly`, `SameSite=Strict` cookie. The database stores only its hash.
+- **Rotation.** Refreshing deletes the old token and creates a new one in one transaction, so of several parallel calls with the same token only one succeeds. The web app uses a browser lock so that open tabs take turns.
+- **Ownership.** The student number comes from the signed token, never from the request, so a student can only act on their own applications.
+- **Passwords.** Hashed with the ASP.NET Core Identity hasher. An unknown email also costs one hash check, so response time does not reveal who has an account.
 
 ## Preventing overbooking
 
@@ -93,12 +120,13 @@ A `HELD` row whose `expires_at` has passed is treated as expired by every read a
 | Count seats from `holds` instead of storing a counter | A counter can drift from the real rows | One count query per read, backed by an index |
 | Polling instead of WebSockets | Simple, stateless and enough for seat counts | Updates can be a few seconds late |
 | `404` for another student's hold | A `403` would reveal that the hold exists | Harder to tell apart when debugging |
-| Rate limit per student ID, then IP | Many families can share one school or cafe IP | A caller who invents new IDs is not stopped, and each process counts separately |
+| Applications are rate limited per student, sign-in per IP | Many families can share one school or cafe IP | Each process counts separately |
+| Role stored in the access token | No database read on every request | A role change takes effect after at most 15 minutes |
 | Server time from the `Date` header for the countdown | Device clocks can be wrong | Accurate to about one second |
 
 ## Startup
 
-On start the API waits for PostgreSQL, takes an advisory lock, applies migrations and, if enabled, adds sample classes to an empty database. The locks keep two processes that start together from doing this twice.
+On start the API waits for PostgreSQL, takes an advisory lock, applies migrations and, if enabled, adds sample classes to an empty database. It then creates the configured admin account if that email has none. The locks keep two processes that start together from doing this twice.
 
 ## Logging
 

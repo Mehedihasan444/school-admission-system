@@ -12,6 +12,7 @@ Applying **holds** a seat for a limited time. Paying the fee **confirms** it. If
 
 - **No overbooking.** Seat limits are enforced with PostgreSQL row locks, so they hold across several API processes. A test fires 200 parallel applications at 50 seats and expects exactly 50 to succeed.
 - **Holds expire on their own.** Overdue holds count as expired in every query. A background worker only tidies up the rows.
+- **Accounts and roles.** Admins, teachers and students sign in with short-lived JWTs and rotating refresh tokens. Each endpoint checks the role.
 - **Live UI.** Seat counts refresh by polling, and the countdown follows the server clock rather than the browser clock.
 - **Documented API.** OpenAPI document plus an interactive reference at `/docs`.
 - **Operations basics.** Request IDs in logs, rate limiting, health checks and non-root API container.
@@ -41,7 +42,9 @@ docker compose up --build
 | API reference | http://localhost:8080/docs |
 | Health check | http://localhost:8080/health |
 
-An empty database is filled with four sample classes. To try the flow, enter any 17-digit number as the student ID, apply for a class, then pay or let the hold run out.
+An empty database is filled with four sample classes. To try the flow, open a student account with any 17-digit birth registration number, apply for a class, then pay or let the hold run out.
+
+An admin account is created on first start. Sign in with `admin@school.example` and `admin-local-password` to add classes and teacher accounts.
 
 To see a hold expire quickly:
 
@@ -64,11 +67,14 @@ Data is kept in the `pgdata` volume. `docker compose down -v` deletes it.
 
 ## Configuration
 
-Set these in the shell or in a `.env` file next to `docker-compose.yml`.
+Set these in the shell or in a `.env` file next to `docker-compose.yml`. The sign-in defaults are public, so change all three before anyone else can reach the app.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `HOLD_DURATION_SECONDS` | `600` | How long a seat is held |
+| `AUTH_SIGNING_KEY` | local development key | Signs access tokens, at least 32 characters |
+| `ADMIN_EMAIL` | `admin@school.example` | First admin account |
+| `ADMIN_PASSWORD` | `admin-local-password` | Password for a newly created admin account |
 | `SEED_DEMO_DATA` | `true` | Add sample classes to an empty database |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated frontend origins |
 | `API_BASE_URL` | `http://localhost:8080` | API address used by the browser |
@@ -78,6 +84,10 @@ The API also reads these from its own environment. Compose does not pass them th
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `Auth__AccessTokenMinutes` | `15` | Lifetime of an access token |
+| `Auth__RefreshTokenDays` | `7` | How long a user stays signed in without visiting |
+| `Auth__RateLimitPermits` | `20` | Sign-in and registration attempts per IP per window |
+| `Auth__RateLimitWindowSeconds` | `60` | Length of that window |
 | `Admission__ExpirySweepSeconds` | `5` | How often overdue holds are cleaned up |
 | `Admission__ExpiryWorkerEnabled` | `true` | Turn the cleanup worker on or off |
 | `Admission__ApplyRateLimitPermits` | `10` | Applications allowed per student per window |
@@ -98,17 +108,18 @@ CI also checks formatting, lint and types, builds both images and starts the ful
 backend/
   src/Admission.Api/
     Domain/                      entities and pure rules
-    Features/Classes|Holds/      endpoints, handlers and contracts per feature
+    Features/Auth|Classes|Holds/ endpoints, handlers and contracts per feature
     Infrastructure/Persistence/  EF Core, migrations, demo data
-    Shared/                      errors, logging, rate limiting, API docs
+    Shared/                      access rules, errors, logging, rate limiting, API docs
   tests/Admission.Tests/
 frontend/src/
-  features/student|classes|holds/
+  features/auth|classes|holds/
   shared/                        API client, Bangla text, hooks
   components/ui/                 shadcn/ui primitives
 ```
 
 ## Known limits
 
-- There is no login. The `X-Student-Id` header is trusted, so this is not ready for public use as it stands.
+- Emails and birth registration numbers are not verified, and there is no password reset yet.
+- Behind a proxy that ends HTTPS, forwarded headers must be configured so the refresh cookie is marked `Secure`.
 - Payment is simulated. Confirming a hold means the fee was paid.

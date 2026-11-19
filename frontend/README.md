@@ -17,7 +17,7 @@ When running outside Docker, add `http://localhost:5173` to `CORS_ALLOWED_ORIGIN
 | `pnpm format:check` | Prettier |
 | `pnpm build` | Production build |
 
-- `features/` holds the student, class and hold features. Each exposes its public parts through `index.ts`.
+- `features/` holds the sign-in, class and hold features. Each exposes its public parts through `index.ts`.
 - `shared/` holds the API client, Bangla text and common hooks.
 - `components/ui/` holds generic shadcn/ui primitives.
 - `public/config.js` sets the API address at runtime, so one image works in every environment.

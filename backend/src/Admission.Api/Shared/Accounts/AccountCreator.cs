@@ -23,6 +23,8 @@ public sealed class AccountCreator(AdmissionDbContext db, IPasswordHasher<User> 
     };
     user.PasswordHash = hasher.HashPassword(user, details.Password);
     db.Users.Add(user);
+    if (role == UserRole.Teacher)
+      db.TeacherProfiles.Add(new TeacherProfile { UserId = user.Id });
 
     try
     {
@@ -30,7 +32,7 @@ public sealed class AccountCreator(AdmissionDbContext db, IPasswordHasher<User> 
     }
     catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg)
     {
-      db.Entry(user).State = EntityState.Detached;
+      db.ChangeTracker.Clear();
       throw pg.ConstraintName == UserConfiguration.StudentIdIndex
           ? AppException.StudentIdTaken()
           : AppException.EmailTaken();

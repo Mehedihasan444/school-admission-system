@@ -24,6 +24,8 @@ public static class AuthenticationModule
 
     services.AddAuthorizationBuilder()
         .AddPolicy(AuthPolicies.Admin, policy => policy.RequireRole(nameof(UserRole.Admin)))
+        .AddPolicy(AuthPolicies.Teacher, policy => policy.RequireRole(nameof(UserRole.Teacher)))
+        .AddPolicy(AuthPolicies.Staff, policy => policy.RequireRole(nameof(UserRole.Admin), nameof(UserRole.Teacher)))
         .AddPolicy(AuthPolicies.Student, policy => policy
             .RequireRole(nameof(UserRole.Student))
             .RequireClaim(AppClaims.StudentId));

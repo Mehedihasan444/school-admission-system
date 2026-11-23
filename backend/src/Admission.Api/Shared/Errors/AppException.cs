@@ -17,6 +17,12 @@ public sealed class AppException(int status, string code, string message) : Exce
   public static AppException HoldNotFound() =>
       new(404, ErrorCodes.HoldNotFound, ErrorMessages.HoldNotFound);
 
+  public static AppException StudentNotFound() =>
+      new(404, ErrorCodes.StudentNotFound, ErrorMessages.StudentNotFound);
+
+  public static AppException TeacherNotFound() =>
+      new(404, ErrorCodes.TeacherNotFound, ErrorMessages.TeacherNotFound);
+
   public static AppException ClassFull() =>
       new(409, ErrorCodes.ClassFull, ErrorMessages.ClassFull);
 

@@ -9,6 +9,8 @@ public static class ErrorMessages
   public const string HoldCancelled = "এই আবেদনটি ইতিমধ্যে ক্যান্সেল করা হয়েছে।";
   public const string HoldAlreadyConfirmed = "এই আবেদনটি ইতিমধ্যে নিশ্চিত করা হয়েছে।";
   public const string ClassNotFound = "class-টি খুঁজে পাওয়া যায়নি।";
+  public const string StudentNotFound = "শিক্ষার্থীর তথ্য খুঁজে পাওয়া যায়নি।";
+  public const string TeacherNotFound = "শিক্ষকের তথ্য খুঁজে পাওয়া যায়নি।";
   public const string ValidationError = "দেওয়া তথ্যে ভুল আছে। অনুগ্রহ করে যাচাই করুন।";
   public const string InvalidStudentId = "জন্ম নিবন্ধন নম্বর ১৭ অঙ্কের হতে হবে।";
   public const string Unauthenticated = "আগে লগইন করুন।";

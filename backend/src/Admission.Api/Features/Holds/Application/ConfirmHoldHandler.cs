@@ -8,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Admission.Features.Holds.Application;
 
 /// <summary>
-/// Handles <c>POST /holds/{holdId}/confirm</c>. Single atomic conditional UPDATE.
+/// Handles <c>POST /holds/{holdId}/confirm</c>. A single conditional UPDATE
+/// decides the outcome, and the student profile is created in the same transaction.
 /// </summary>
 public sealed class ConfirmHoldHandler
 {
@@ -30,12 +31,15 @@ public sealed class ConfirmHoldHandler
     if (!RouteParsing.TryParseId(holdId, out var holdGuid))
       throw AppException.HoldNotFound();
 
+    await using var transaction = await _db.Database.BeginTransactionAsync(ct);
     var rows = await _db.Database.ExecuteSqlInterpolatedAsync(
         (FormattableString)$"UPDATE holds SET status = 'CONFIRMED', confirmed_at = {now} WHERE id = {holdGuid} AND student_id = {studentId} AND status = 'HELD' AND expires_at > {now}",
         ct);
 
     if (rows == 1)
     {
+      await CreateProfileAsync(studentId, now, ct);
+      await transaction.CommitAsync(ct);
       _logger.HoldConfirmed(holdGuid);
       return new ConfirmHoldResponse(holdId, HoldStatus.Confirmed);
     }
@@ -57,4 +61,13 @@ public sealed class ConfirmHoldHandler
       _ => throw AppException.HoldExpired()
     };
   }
+
+  private async Task CreateProfileAsync(string studentId, DateTimeOffset admittedAt, CancellationToken ct) =>
+      await _db.Database.ExecuteSqlInterpolatedAsync(
+          $"""
+          INSERT INTO student_profiles (user_id, admitted_at)
+          SELECT id, {admittedAt} FROM users WHERE student_id = {studentId}
+          ON CONFLICT (user_id) DO NOTHING
+          """,
+          ct);
 }

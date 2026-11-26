@@ -8,6 +8,8 @@ export const errorMessages: Record<string, string> = {
   INVALID_STUDENT_ID: messages.errors.invalidStudentId,
   VALIDATION_ERROR: messages.errors.validationError,
   CLASS_NOT_FOUND: messages.errors.classNotFound,
+  STUDENT_NOT_FOUND: messages.errors.studentNotFound,
+  TEACHER_NOT_FOUND: messages.errors.teacherNotFound,
   HOLD_NOT_FOUND: messages.errors.holdNotFound,
   HOLD_CANCELLED: messages.errors.holdCancelled,
   HOLD_ALREADY_CONFIRMED: messages.errors.holdAlreadyConfirmed,

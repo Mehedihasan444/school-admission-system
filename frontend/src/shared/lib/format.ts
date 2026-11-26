@@ -63,3 +63,15 @@ export function formatExpiryTime(expiresAt: string): string {
 
   return new Intl.DateTimeFormat("bn-BD", options).format(date)
 }
+
+/** Format a calendar date (`2015-03-26`) or a timestamp as a Dhaka date. */
+export function formatDateBn(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) {
+    return value
+  }
+  return new Intl.DateTimeFormat("bn-BD", {
+    timeZone: "Asia/Dhaka",
+    dateStyle: "long",
+  }).format(date)
+}

@@ -49,6 +49,61 @@ export const messages = {
     success: "শিক্ষকের অ্যাকাউন্ট খোলা হয়েছে।",
   },
 
+  tabs: {
+    classes: "class",
+    students: "শিক্ষার্থী",
+    teachers: "শিক্ষক",
+    profile: "আমার প্রোফাইল",
+  },
+
+  list: {
+    total: "মোট",
+    previous: "আগের পাতা",
+    next: "পরের পাতা",
+    pagination: "পাতা বদলান",
+    loading: "তালিকা লোড হচ্ছে...",
+  },
+
+  profile: {
+    heading: "আমার প্রোফাইল",
+    fullName: "নাম",
+    email: "ইমেইল",
+    phonePlaceholder: "যেমন 01712345678",
+    edit: "সম্পাদনা",
+    save: "সংরক্ষণ করুন",
+    saving: "সংরক্ষণ হচ্ছে...",
+    cancel: "বন্ধ করুন",
+    nameRequired: "নাম লিখুন।",
+    phoneInvalid: "১১ অঙ্কের মোবাইল নম্বর দিন।",
+  },
+
+  students: {
+    heading: "শিক্ষার্থী তালিকা",
+    search: "নাম, ইমেইল বা জন্ম নিবন্ধন নম্বর",
+    classFilter: "class বাছাই করুন",
+    allClasses: "সব class",
+    empty: "কোনো শিক্ষার্থী পাওয়া যায়নি।",
+    editHeading: "শিক্ষার্থীর তথ্য সম্পাদনা",
+    studentId: "জন্ম নিবন্ধন নম্বর",
+    classes: "class",
+    guardian: "অভিভাবক",
+    guardianName: "অভিভাবকের নাম",
+    guardianPhone: "অভিভাবকের মোবাইল",
+    dateOfBirth: "জন্ম তারিখ",
+    address: "ঠিকানা",
+    admittedAt: "ভর্তির তারিখ",
+  },
+
+  teachers: {
+    heading: "শিক্ষক তালিকা",
+    search: "নাম বা ইমেইল",
+    empty: "কোনো শিক্ষক পাওয়া যায়নি।",
+    editHeading: "শিক্ষকের তথ্য সম্পাদনা",
+    phone: "মোবাইল",
+    subject: "বিষয়",
+    joinedOn: "যোগদানের তারিখ",
+  },
+
   createClass: {
     heading: "নতুন class তৈরি করুন",
     description: "class-এর নাম ও seat সংখ্যা দিয়ে নতুন ভর্তি চালু করুন।",
@@ -116,6 +171,8 @@ export const messages = {
     invalidStudentId: "জন্ম নিবন্ধন নম্বর ১৭ অঙ্কের হতে হবে।",
     validationError: "দেওয়া তথ্যে ভুল আছে। অনুগ্রহ করে যাচাই করুন।",
     classNotFound: "class-টি খুঁজে পাওয়া যায়নি।",
+    studentNotFound: "শিক্ষার্থীর তথ্য খুঁজে পাওয়া যায়নি।",
+    teacherNotFound: "শিক্ষকের তথ্য খুঁজে পাওয়া যায়নি।",
     holdNotFound: "আবেদনটি খুঁজে পাওয়া যায়নি।",
     holdCancelled: "এই আবেদনটি ইতিমধ্যে বাতিল করা হয়েছে।",
     holdAlreadyConfirmed: "এই আবেদনটি ইতিমধ্যে নিশ্চিত করা হয়েছে।",

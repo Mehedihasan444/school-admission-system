@@ -23,7 +23,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
       const nextUserId = getSession()?.user.id
       if (nextUserId !== userId) {
         userId = nextUserId
-        queryClient.removeQueries({ queryKey: queryKeys.myHolds })
+        queryClient.removeQueries({
+          predicate: ({ queryKey }) => queryKey[0] !== queryKeys.classes[0],
+        })
       }
     })
   }, [queryClient])

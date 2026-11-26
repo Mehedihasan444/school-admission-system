@@ -1,0 +1,1 @@
+export { MyTeacherProfile } from "./MyTeacherProfile"

@@ -121,7 +121,9 @@ describe("App", () => {
     expect(
       await screen.findByText(messages.createClass.heading)
     ).toBeInTheDocument()
-    expect(screen.getByText(messages.createTeacher.heading)).toBeInTheDocument()
+    expect(
+      screen.getByRole("tab", { name: messages.tabs.teachers })
+    ).toBeInTheDocument()
   })
 
   it("returns to the login page after signing out", async () => {

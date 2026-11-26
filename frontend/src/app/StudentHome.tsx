@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ClassGrid } from "@/features/classes"
 import { MyHoldsPanel, useApplyHold, useMyHolds } from "@/features/holds"
+import { MyStudentProfile } from "@/features/students"
 import { InlineError } from "@/shared/components/InlineError"
 import { messages } from "@/shared/i18n/messages.bn"
 
@@ -45,8 +46,9 @@ export function StudentHome() {
               allHolds={myHoldsQuery.data ?? []}
             />
           </TabsContent>
-          <TabsContent value="holds" className="mt-5">
+          <TabsContent value="holds" className="mt-5 flex flex-col gap-6">
             <MyHoldsPanel />
+            <MyStudentProfile />
           </TabsContent>
         </Tabs>
       </div>
@@ -60,8 +62,9 @@ export function StudentHome() {
             allHolds={myHoldsQuery.data ?? []}
           />
         </div>
-        <div className="shrink-0 lg:sticky lg:top-6 lg:w-[380px] xl:w-[400px]">
+        <div className="flex shrink-0 flex-col gap-6 lg:sticky lg:top-6 lg:w-[380px] xl:w-[400px]">
           <MyHoldsPanel />
+          <MyStudentProfile />
         </div>
       </div>
     </>

@@ -13,6 +13,9 @@ export function useConfirmHold() {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.myHolds,
       })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.myStudentProfile,
+      })
     },
   })
 }

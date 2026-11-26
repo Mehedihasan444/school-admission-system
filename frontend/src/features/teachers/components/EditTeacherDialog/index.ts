@@ -1,0 +1,1 @@
+export { EditTeacherDialog } from "./EditTeacherDialog"

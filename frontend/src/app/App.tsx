@@ -3,6 +3,7 @@ import { GraduationCap } from "lucide-react"
 
 import { AdminHome } from "@/app/AdminHome"
 import { StudentHome } from "@/app/StudentHome"
+import { TeacherHome } from "@/app/TeacherHome"
 import { Button } from "@/components/ui/button"
 import {
   AuthPage,
@@ -10,14 +11,13 @@ import {
   useRestoreSession,
   useSession,
 } from "@/features/auth"
-import { ClassGrid } from "@/features/classes"
 import type { UserRole } from "@/shared/api/session"
 import { InlineError } from "@/shared/components/InlineError"
 import { messages } from "@/shared/i18n/messages.bn"
 
 const homeByRole: Record<UserRole, ComponentType> = {
   ADMIN: AdminHome,
-  TEACHER: ClassGrid,
+  TEACHER: TeacherHome,
   STUDENT: StudentHome,
 }
 

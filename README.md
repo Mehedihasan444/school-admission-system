@@ -8,11 +8,14 @@ Applying **holds** a seat for a limited time. Paying the fee **confirms** it. If
 
 ![Class list with live seat counts and a running application](docs/images/app.png)
 
+![Admin view of the student list](docs/images/students.png)
+
 ## Highlights
 
 - **No overbooking.** Seat limits are enforced with PostgreSQL row locks, so they hold across several API processes. A test fires 200 parallel applications at 50 seats and expects exactly 50 to succeed.
 - **Holds expire on their own.** Overdue holds count as expired in every query. A background worker only tidies up the rows.
 - **Accounts and roles.** Admins, teachers and students sign in with short-lived JWTs and rotating refresh tokens. Each endpoint checks the role.
+- **Student and teacher records.** A confirmed admission creates the student profile in the same transaction. Admins search and edit records, teachers can look students up.
 - **Live UI.** Seat counts refresh by polling, and the countdown follows the server clock rather than the browser clock.
 - **Documented API.** OpenAPI document plus an interactive reference at `/docs`.
 - **Operations basics.** Request IDs in logs, rate limiting, health checks and non-root API container.
@@ -108,12 +111,12 @@ CI also checks formatting, lint and types, builds both images and starts the ful
 backend/
   src/Admission.Api/
     Domain/                      entities and pure rules
-    Features/Auth|Classes|Holds/ endpoints, handlers and contracts per feature
+    Features/                    Auth, Classes, Holds, Students, Teachers
     Infrastructure/Persistence/  EF Core, migrations, demo data
     Shared/                      access rules, errors, logging, rate limiting, API docs
   tests/Admission.Tests/
 frontend/src/
-  features/auth|classes|holds/
+  features/                      auth, classes, holds, students, teachers
   shared/                        API client, Bangla text, hooks
   components/ui/                 shadcn/ui primitives
 ```

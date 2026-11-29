@@ -14,7 +14,7 @@ The API keeps no seat state in memory. Any number of processes can run against o
 
 ## Code structure
 
-Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`) do not reference each other; what they share lives in `Domain` or `Shared`.
+Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`) do not reference each other; what they share lives in `Domain` or `Shared`.
 
 A request passes through three steps:
 
@@ -29,6 +29,8 @@ A request passes through three steps:
 ```mermaid
 erDiagram
   users ||--o{ refresh_tokens : has
+  users ||--o| student_profiles : has
+  users ||--o| teacher_profiles : has
   classes ||--o{ holds : has
   users {
     uuid id PK
@@ -38,6 +40,20 @@ erDiagram
     text role "ADMIN, TEACHER, STUDENT"
     char student_id UK "students only"
     timestamptz created_at
+  }
+  student_profiles {
+    uuid user_id PK, FK
+    date date_of_birth
+    text guardian_name
+    text guardian_phone
+    text address
+    timestamptz admitted_at
+  }
+  teacher_profiles {
+    uuid user_id PK, FK
+    text phone
+    text subject
+    date joined_on
   }
   refresh_tokens {
     uuid id PK
@@ -107,6 +123,12 @@ sequenceDiagram
 - **Clock is read after the lock.** A request may wait for the lock, and an older timestamp could treat an expired hold as active.
 - **Partial unique index.** `(class_id, student_id) WHERE status IN ('HELD','CONFIRMED')` lets the database itself reject a second active application.
 - **Confirm and cancel are single conditional updates.** `UPDATE ... WHERE status = 'HELD' AND expires_at > now` means only one of two competing requests can win. Confirming twice returns the same result.
+
+## Student and teacher records
+
+Confirming a hold and creating the student profile happen in one transaction, so there is never a paid admission without a profile. A student who is admitted to a second class keeps the same profile. The classes of a student are read from confirmed holds rather than stored again.
+
+A teacher profile is created together with the teacher account.
 
 ## Expiry
 

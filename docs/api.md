@@ -22,6 +22,14 @@ Base URL: `http://localhost:8080`. The interactive reference is at `/docs` and t
 | `POST` | `/holds/{holdId}/confirm` | student | `200` |
 | `DELETE` | `/holds/{holdId}` | student | `204` |
 | `GET` | `/me/holds` | student | `200` |
+| `GET` | `/students` | admin, teacher | `200` |
+| `GET` | `/students/{id}` | admin, teacher | `200` |
+| `PUT` | `/students/{id}` | admin | `200` |
+| `GET` | `/me/student` | student | `200` |
+| `GET` | `/teachers` | admin | `200` |
+| `GET` | `/teachers/{id}` | admin | `200` |
+| `PUT` | `/teachers/{id}` | admin | `200` |
+| `GET` | `/me/teacher` | teacher | `200` |
 
 Times are UTC in ISO 8601.
 
@@ -65,6 +73,22 @@ curl -X POST http://localhost:8080/holds/{holdId}/confirm \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+## Lists
+
+`/students` and `/teachers` return one page at a time:
+
+```json
+{ "items": [], "total": 45, "page": 1, "pageSize": 20 }
+```
+
+| Query | Applies to | Meaning |
+|---|---|---|
+| `search` | both | Part of a name or email. For students also part of the birth registration number |
+| `classId` | students | Only students admitted to this class |
+| `page`, `pageSize` | both | Defaults are 1 and 20, `pageSize` is at most 100 |
+
+`PUT` replaces all editable fields, so a field that is left out is cleared.
+
 ## Errors
 
 Every error has the same shape. `code` is stable and meant for programs. `message` is usually Bangla text for people; validation errors name the field in English.
@@ -82,6 +106,8 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `403` | `FORBIDDEN` | The role may not do this |
 | `404` | `CLASS_NOT_FOUND` | Unknown class |
 | `404` | `HOLD_NOT_FOUND` | Unknown hold, or a hold of another student |
+| `404` | `STUDENT_NOT_FOUND` | Unknown student, or no confirmed admission yet |
+| `404` | `TEACHER_NOT_FOUND` | Unknown teacher |
 | `409` | `EMAIL_TAKEN` | The email already has an account |
 | `409` | `STUDENT_ID_TAKEN` | The birth registration number already has an account |
 | `409` | `CLASS_FULL` | No seat left |

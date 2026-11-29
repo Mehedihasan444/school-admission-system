@@ -58,7 +58,7 @@ export function PagedList<T>({
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border bg-card shadow-xs">
+        <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
           {children(items)}
         </div>
       )}

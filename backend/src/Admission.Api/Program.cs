@@ -2,6 +2,7 @@ using Admission.Common.Auth;
 using Admission.Features.Auth;
 using Admission.Features.Classes;
 using Admission.Features.Holds;
+using Admission.Features.Sections;
 using Admission.Features.Students;
 using Admission.Features.Teachers;
 using Admission.Infrastructure.Persistence;
@@ -30,7 +31,8 @@ builder.Services
     .AddClassesModule()
     .AddHoldsModule()
     .AddStudentsModule()
-    .AddTeachersModule();
+    .AddTeachersModule()
+    .AddSectionsModule();
 
 builder.Services.Configure<JsonOptions>(options =>
 {
@@ -52,7 +54,12 @@ var logger = app.Services.GetRequiredService<ILogger<DatabaseInitializer>>();
 await app.InitializeDatabaseAsync(logger, app.Lifetime.ApplicationStopping);
 await app.EnsureAdminAccountAsync(app.Lifetime.ApplicationStopping);
 app.UseSharedMiddleware();
-app.MapAuthEndpoints().MapClassesEndpoints().MapHoldsEndpoints().MapStudentsEndpoints().MapTeachersEndpoints();
+app.MapAuthEndpoints()
+    .MapClassesEndpoints()
+    .MapHoldsEndpoints()
+    .MapStudentsEndpoints()
+    .MapTeachersEndpoints()
+    .MapSectionsEndpoints();
 app.MapApiDocumentation();
 app.MapGet("/health", HealthEndpoint.Handle).ExcludeFromDescription();
 app.Run();

@@ -57,6 +57,12 @@ public sealed class StudentQueryService(AdmissionDbContext db)
                    join @class in db.Classes on hold.ClassId equals @class.Id
                    where hold.StudentId == user.StudentId && hold.Status == HoldStatus.Confirmed
                    orderby hold.ConfirmedAt
-                   select new EnrolledClass(@class.Id, @class.Name)).ToList()
+                   select new EnrolledClass(
+                       @class.Id,
+                       @class.Name,
+                       (from assigned in db.SectionStudents
+                        join section in db.Sections on assigned.SectionId equals section.Id
+                        where assigned.ClassId == @class.Id && assigned.StudentUserId == user.Id
+                        select section.Name).FirstOrDefault())).ToList()
       };
 }

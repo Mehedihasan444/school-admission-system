@@ -143,6 +143,111 @@ namespace Admission.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Admission.Domain.RoutinePeriod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Day")
+                        .HasColumnType("integer")
+                        .HasColumnName("day");
+
+                    b.Property<TimeOnly>("EndsAt")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("section_id");
+
+                    b.Property<TimeOnly>("StartsAt")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<Guid>("TeacherUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("teacher_user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_routine_periods");
+
+                    b.HasIndex("SectionId")
+                        .HasDatabaseName("ix_routine_periods_section_id");
+
+                    b.HasIndex("SubjectId")
+                        .HasDatabaseName("ix_routine_periods_subject_id");
+
+                    b.HasIndex("TeacherUserId")
+                        .HasDatabaseName("ix_routine_periods_teacher_user_id");
+
+                    b.ToTable("routine_periods", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_routine_periods_time", "starts_at < ends_at");
+                        });
+                });
+
+            modelBuilder.Entity("Admission.Domain.Section", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("class_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sections");
+
+                    b.HasAlternateKey("Id", "ClassId")
+                        .HasName("ak_sections_id_class_id");
+
+                    b.HasIndex("ClassId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("uq_sections_class_name");
+
+                    b.ToTable("sections", (string)null);
+                });
+
+            modelBuilder.Entity("Admission.Domain.SectionStudent", b =>
+                {
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("class_id");
+
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_user_id");
+
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("section_id");
+
+                    b.HasKey("ClassId", "StudentUserId")
+                        .HasName("pk_section_students");
+
+                    b.HasIndex("StudentUserId")
+                        .HasDatabaseName("ix_section_students_student_user_id");
+
+                    b.HasIndex("SectionId", "ClassId")
+                        .HasDatabaseName("ix_section_students_section_id_class_id");
+
+                    b.ToTable("section_students", (string)null);
+                });
+
             modelBuilder.Entity("Admission.Domain.StudentProfile", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -176,6 +281,40 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         .HasName("pk_student_profiles");
 
                     b.ToTable("student_profiles", (string)null);
+                });
+
+            modelBuilder.Entity("Admission.Domain.Subject", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("class_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid?>("TeacherUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("teacher_user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_subjects");
+
+                    b.HasIndex("TeacherUserId")
+                        .HasDatabaseName("ix_subjects_teacher_user_id");
+
+                    b.HasIndex("ClassId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("uq_subjects_class_name");
+
+                    b.ToTable("subjects", (string)null);
                 });
 
             modelBuilder.Entity("Admission.Domain.TeacherProfile", b =>
@@ -279,6 +418,58 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_refresh_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("Admission.Domain.RoutinePeriod", b =>
+                {
+                    b.HasOne("Admission.Domain.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_routine_periods_sections_section_id");
+
+                    b.HasOne("Admission.Domain.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_routine_periods_subjects_subject_id");
+
+                    b.HasOne("Admission.Domain.TeacherProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_routine_periods_teacher_profiles_teacher_user_id");
+                });
+
+            modelBuilder.Entity("Admission.Domain.Section", b =>
+                {
+                    b.HasOne("Admission.Domain.ClassEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sections_classes_class_id");
+                });
+
+            modelBuilder.Entity("Admission.Domain.SectionStudent", b =>
+                {
+                    b.HasOne("Admission.Domain.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_section_students_student_profiles_student_user_id");
+
+                    b.HasOne("Admission.Domain.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId", "ClassId")
+                        .HasPrincipalKey("Id", "ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_section_students_sections_section_id_class_id");
+                });
+
             modelBuilder.Entity("Admission.Domain.StudentProfile", b =>
                 {
                     b.HasOne("Admission.Domain.User", null)
@@ -287,6 +478,22 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_student_profiles_users_user_id");
+                });
+
+            modelBuilder.Entity("Admission.Domain.Subject", b =>
+                {
+                    b.HasOne("Admission.Domain.ClassEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_subjects_classes_class_id");
+
+                    b.HasOne("Admission.Domain.TeacherProfile", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_subjects_teacher_profiles_teacher_user_id");
                 });
 
             modelBuilder.Entity("Admission.Domain.TeacherProfile", b =>

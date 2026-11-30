@@ -13,6 +13,10 @@ public sealed class AdmissionDbContext : DbContext
   public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
   public DbSet<StudentProfile> StudentProfiles => Set<StudentProfile>();
   public DbSet<TeacherProfile> TeacherProfiles => Set<TeacherProfile>();
+  public DbSet<Section> Sections => Set<Section>();
+  public DbSet<SectionStudent> SectionStudents => Set<SectionStudent>();
+  public DbSet<Subject> Subjects => Set<Subject>();
+  public DbSet<RoutinePeriod> RoutinePeriods => Set<RoutinePeriod>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

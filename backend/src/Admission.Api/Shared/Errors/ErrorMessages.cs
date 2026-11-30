@@ -11,6 +11,17 @@ public static class ErrorMessages
   public const string ClassNotFound = "class-টি খুঁজে পাওয়া যায়নি।";
   public const string StudentNotFound = "শিক্ষার্থীর তথ্য খুঁজে পাওয়া যায়নি।";
   public const string TeacherNotFound = "শিক্ষকের তথ্য খুঁজে পাওয়া যায়নি।";
+  public const string SectionNotFound = "section-টি খুঁজে পাওয়া যায়নি।";
+  public const string SubjectNotFound = "এই class-এ বিষয়টি খুঁজে পাওয়া যায়নি।";
+  public const string PeriodNotFound = "পিরিয়ডটি খুঁজে পাওয়া যায়নি।";
+  public const string SectionNameTaken = "এই class-এ একই নামের section আছে।";
+  public const string SubjectNameTaken = "এই class-এ একই নামের বিষয় আছে।";
+  public const string SectionInUse = "এই section-এ শিক্ষার্থী বা রুটিন আছে। আগে সেগুলো সরান।";
+  public const string SubjectInUse = "এই বিষয়টি রুটিনে আছে। আগে রুটিন থেকে সরান।";
+  public const string SubjectHasNoTeacher = "আগে এই বিষয়ের শিক্ষক ঠিক করুন।";
+  public const string StudentNotInClass = "শিক্ষার্থী এই class-এ ভর্তি নয়।";
+  public const string SectionBusy = "এই সময়ে section-এর অন্য ক্লাস আছে।";
+  public const string TeacherBusy = "এই সময়ে শিক্ষকের অন্য ক্লাস আছে।";
   public const string ValidationError = "দেওয়া তথ্যে ভুল আছে। অনুগ্রহ করে যাচাই করুন।";
   public const string InvalidStudentId = "জন্ম নিবন্ধন নম্বর ১৭ অঙ্কের হতে হবে।";
   public const string Unauthenticated = "আগে লগইন করুন।";

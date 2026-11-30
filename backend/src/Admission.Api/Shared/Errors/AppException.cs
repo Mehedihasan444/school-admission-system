@@ -23,6 +23,39 @@ public sealed class AppException(int status, string code, string message) : Exce
   public static AppException TeacherNotFound() =>
       new(404, ErrorCodes.TeacherNotFound, ErrorMessages.TeacherNotFound);
 
+  public static AppException SectionNotFound() =>
+      new(404, ErrorCodes.SectionNotFound, ErrorMessages.SectionNotFound);
+
+  public static AppException SubjectNotFound() =>
+      new(404, ErrorCodes.SubjectNotFound, ErrorMessages.SubjectNotFound);
+
+  public static AppException PeriodNotFound() =>
+      new(404, ErrorCodes.PeriodNotFound, ErrorMessages.PeriodNotFound);
+
+  public static AppException SectionNameTaken() =>
+      new(409, ErrorCodes.SectionNameTaken, ErrorMessages.SectionNameTaken);
+
+  public static AppException SubjectNameTaken() =>
+      new(409, ErrorCodes.SubjectNameTaken, ErrorMessages.SubjectNameTaken);
+
+  public static AppException SectionInUse() =>
+      new(409, ErrorCodes.SectionInUse, ErrorMessages.SectionInUse);
+
+  public static AppException SubjectInUse() =>
+      new(409, ErrorCodes.SubjectInUse, ErrorMessages.SubjectInUse);
+
+  public static AppException SubjectHasNoTeacher() =>
+      new(409, ErrorCodes.SubjectHasNoTeacher, ErrorMessages.SubjectHasNoTeacher);
+
+  public static AppException StudentNotInClass() =>
+      new(409, ErrorCodes.StudentNotInClass, ErrorMessages.StudentNotInClass);
+
+  public static AppException SectionBusy() =>
+      new(409, ErrorCodes.SectionBusy, ErrorMessages.SectionBusy);
+
+  public static AppException TeacherBusy() =>
+      new(409, ErrorCodes.TeacherBusy, ErrorMessages.TeacherBusy);
+
   public static AppException ClassFull() =>
       new(409, ErrorCodes.ClassFull, ErrorMessages.ClassFull);
 

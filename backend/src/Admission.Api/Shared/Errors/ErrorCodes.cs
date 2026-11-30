@@ -8,6 +8,17 @@ public static class ErrorCodes
   public const string HoldNotFound = "HOLD_NOT_FOUND";
   public const string StudentNotFound = "STUDENT_NOT_FOUND";
   public const string TeacherNotFound = "TEACHER_NOT_FOUND";
+  public const string SectionNotFound = "SECTION_NOT_FOUND";
+  public const string SubjectNotFound = "SUBJECT_NOT_FOUND";
+  public const string PeriodNotFound = "PERIOD_NOT_FOUND";
+  public const string SectionNameTaken = "SECTION_NAME_TAKEN";
+  public const string SubjectNameTaken = "SUBJECT_NAME_TAKEN";
+  public const string SectionInUse = "SECTION_IN_USE";
+  public const string SubjectInUse = "SUBJECT_IN_USE";
+  public const string SubjectHasNoTeacher = "SUBJECT_HAS_NO_TEACHER";
+  public const string StudentNotInClass = "STUDENT_NOT_IN_CLASS";
+  public const string SectionBusy = "SECTION_BUSY";
+  public const string TeacherBusy = "TEACHER_BUSY";
   public const string ClassFull = "CLASS_FULL";
   public const string AlreadyApplied = "ALREADY_APPLIED";
   public const string HoldExpired = "HOLD_EXPIRED";

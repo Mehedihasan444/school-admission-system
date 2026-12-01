@@ -21,4 +21,8 @@ public sealed class SchoolSetup(ApiFactory factory)
   public async Task<SubjectResponse> CreateSubjectAsync(string classId, string name, string? teacherId) =>
       await HttpAssert.ReadAsync<SubjectResponse>(HttpStatusCode.Created,
           await Admin.PostAsJsonAsync($"/classes/{classId}/subjects", new { name, teacherId }));
+
+  public Task<HttpResponseMessage> AddPeriodAsync(
+      Guid sectionId, Guid subjectId, string startsAt, string endsAt, string day = "SUNDAY") =>
+      Admin.PostAsJsonAsync($"/sections/{sectionId}/routine", new { subjectId, day, startsAt, endsAt });
 }

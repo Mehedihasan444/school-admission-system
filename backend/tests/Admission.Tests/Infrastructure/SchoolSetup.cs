@@ -2,10 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using Admission.Domain;
 using Admission.Features.Sections.Contracts;
+using Admission.Features.Subjects.Contracts;
 
 namespace Admission.Tests.Infrastructure;
 
-/// <summary>Creates classes and sections through the API as an admin.</summary>
+/// <summary>Creates classes, sections and subjects through the API as an admin.</summary>
 public sealed class SchoolSetup(ApiFactory factory)
 {
   public HttpClient Admin { get; } = factory.CreateClient().WithRole(UserRole.Admin);
@@ -16,4 +17,8 @@ public sealed class SchoolSetup(ApiFactory factory)
   public async Task<SectionResponse> CreateSectionAsync(string classId, string name = "A") =>
       await HttpAssert.ReadAsync<SectionResponse>(HttpStatusCode.Created,
           await Admin.PostAsJsonAsync($"/classes/{classId}/sections", new { name }));
+
+  public async Task<SubjectResponse> CreateSubjectAsync(string classId, string name, string? teacherId) =>
+      await HttpAssert.ReadAsync<SubjectResponse>(HttpStatusCode.Created,
+          await Admin.PostAsJsonAsync($"/classes/{classId}/subjects", new { name, teacherId }));
 }

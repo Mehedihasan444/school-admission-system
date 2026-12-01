@@ -4,6 +4,7 @@ using Admission.Features.Classes;
 using Admission.Features.Holds;
 using Admission.Features.Sections;
 using Admission.Features.Students;
+using Admission.Features.Subjects;
 using Admission.Features.Teachers;
 using Admission.Infrastructure.Persistence;
 using Admission.Common;
@@ -32,7 +33,8 @@ builder.Services
     .AddHoldsModule()
     .AddStudentsModule()
     .AddTeachersModule()
-    .AddSectionsModule();
+    .AddSectionsModule()
+    .AddSubjectsModule();
 
 builder.Services.Configure<JsonOptions>(options =>
 {
@@ -59,7 +61,8 @@ app.MapAuthEndpoints()
     .MapHoldsEndpoints()
     .MapStudentsEndpoints()
     .MapTeachersEndpoints()
-    .MapSectionsEndpoints();
+    .MapSectionsEndpoints()
+    .MapSubjectsEndpoints();
 app.MapApiDocumentation();
 app.MapGet("/health", HealthEndpoint.Handle).ExcludeFromDescription();
 app.Run();

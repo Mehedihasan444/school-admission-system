@@ -75,3 +75,13 @@ export function formatDateBn(value: string): string {
     dateStyle: "long",
   }).format(date)
 }
+
+/** Format a time of day (`09:30:00`). */
+export function formatTimeBn(value: string): string {
+  return new Intl.DateTimeFormat("bn-BD", {
+    timeZone: "UTC",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(new Date(`1970-01-01T${value}Z`))
+}

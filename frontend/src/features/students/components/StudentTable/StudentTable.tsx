@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { formatClasses } from "@/features/students/model/formatClasses"
 import type { Student } from "@/features/students/model/types"
 import { messages } from "@/shared/i18n/messages.bn"
 
@@ -42,9 +43,7 @@ export function StudentTable({ students, onEdit }: StudentTableProps) {
               </div>
             </TableCell>
             <TableCell className="font-mono">{student.studentId}</TableCell>
-            <TableCell>
-              {student.classes.map(({ name }) => name).join(", ")}
-            </TableCell>
+            <TableCell>{formatClasses(student.classes)}</TableCell>
             <TableCell>
               <div>{student.guardianName ?? "—"}</div>
               <div className="text-xs text-muted-foreground">

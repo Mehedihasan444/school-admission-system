@@ -1,3 +1,9 @@
+export interface EnrolledClass {
+  id: string
+  name: string
+  section: string | null
+}
+
 export interface Student {
   id: string
   studentId: string
@@ -8,7 +14,7 @@ export interface Student {
   guardianPhone: string | null
   address: string | null
   admittedAt: string
-  classes: { id: string; name: string }[]
+  classes: EnrolledClass[]
 }
 
 export interface StudentInput {

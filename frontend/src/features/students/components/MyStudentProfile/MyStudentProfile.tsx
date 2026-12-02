@@ -1,4 +1,5 @@
 import { useMyStudentProfile } from "@/features/students/hooks/useMyStudentProfile"
+import { formatClasses } from "@/features/students/model/formatClasses"
 import { InlineError } from "@/shared/components/InlineError"
 import { ProfileCard } from "@/shared/components/ProfileCard"
 import { messages } from "@/shared/i18n/messages.bn"
@@ -23,7 +24,7 @@ export function MyStudentProfile() {
         { label: messages.students.studentId, value: student.studentId },
         {
           label: messages.students.classes,
-          value: student.classes.map(({ name }) => name).join(", "),
+          value: formatClasses(student.classes),
         },
         {
           label: messages.students.admittedAt,

@@ -24,7 +24,7 @@ const student: Student = {
   guardianPhone: null,
   address: null,
   admittedAt: "2026-12-22T00:00:00Z",
-  classes: [{ id: "c-1", name: "Class 6" }],
+  classes: [{ id: "c-1", name: "Class 6", section: "A" }],
 }
 
 const listStudents = vi.spyOn(studentsApi, "listStudents")
@@ -60,7 +60,7 @@ describe("StudentList", () => {
     renderList()
 
     expect(await screen.findByText("Rahim Uddin")).toBeInTheDocument()
-    expect(screen.getByText("Class 6")).toBeInTheDocument()
+    expect(screen.getByText("Class 6 (A)")).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: editButton })
     ).not.toBeInTheDocument()

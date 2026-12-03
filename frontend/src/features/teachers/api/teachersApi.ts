@@ -24,3 +24,17 @@ export function updateTeacher(
 export function getMyProfile(): Promise<Teacher> {
   return api<Teacher>("/me/teacher")
 }
+
+const MAX_PAGE_SIZE = 100
+
+export async function listAllTeachers(): Promise<Teacher[]> {
+  const teachers: Teacher[] = []
+  for (let page = 1; ; page++) {
+    const query = toQueryString({ page, pageSize: MAX_PAGE_SIZE })
+    const { items, total } = await api<Paged<Teacher>>(`/teachers?${query}`)
+    teachers.push(...items)
+    if (items.length === 0 || teachers.length >= total) {
+      return teachers
+    }
+  }
+}

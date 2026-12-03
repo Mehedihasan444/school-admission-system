@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ClassGrid } from "@/features/classes"
 import { MyHoldsPanel, useApplyHold, useMyHolds } from "@/features/holds"
+import { MyRoutine } from "@/features/routine"
 import { MyStudentProfile } from "@/features/students"
 import { InlineError } from "@/shared/components/InlineError"
 import { messages } from "@/shared/i18n/messages.bn"
@@ -48,6 +49,7 @@ export function StudentHome() {
           </TabsContent>
           <TabsContent value="holds" className="mt-5 flex flex-col gap-6">
             <MyHoldsPanel />
+            <MyRoutine viewer="student" />
             <MyStudentProfile />
           </TabsContent>
         </Tabs>
@@ -55,7 +57,8 @@ export function StudentHome() {
 
       {/* Desktop: Class Grid + Sticky Applications Sidebar */}
       <div className="hidden gap-8 lg:flex lg:flex-row lg:items-start">
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          <MyRoutine viewer="student" />
           <ClassGrid
             applyingClassId={applyingClassId}
             onApply={applyMutation.mutate}

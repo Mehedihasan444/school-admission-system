@@ -1,7 +1,12 @@
+import { Fragment } from "react"
+
 import { HomeTabs } from "@/app/HomeTabs"
 import { CreateTeacherForm } from "@/features/auth"
-import { ClassGrid, CreateClassForm } from "@/features/classes"
+import { ClassGrid, ClassPicker, CreateClassForm } from "@/features/classes"
+import { RoutineEditor } from "@/features/routine"
+import { SectionPanel, SectionStudents } from "@/features/sections"
 import { StudentList } from "@/features/students"
+import { SubjectPanel } from "@/features/subjects"
 import { TeacherList } from "@/features/teachers"
 import { messages } from "@/shared/i18n/messages.bn"
 
@@ -32,6 +37,32 @@ export function AdminHome() {
               <CreateTeacherForm />
               <TeacherList />
             </>
+          ),
+        },
+        {
+          id: "sections",
+          label: messages.tabs.sections,
+          content: (
+            <ClassPicker>
+              {(classId) => (
+                <Fragment key={classId}>
+                  <div className="grid items-start gap-6 lg:grid-cols-2">
+                    <SectionPanel classId={classId} />
+                    <SubjectPanel classId={classId} />
+                  </div>
+                  <SectionStudents classId={classId} />
+                </Fragment>
+              )}
+            </ClassPicker>
+          ),
+        },
+        {
+          id: "routine",
+          label: messages.tabs.routine,
+          content: (
+            <ClassPicker>
+              {(classId) => <RoutineEditor key={classId} classId={classId} />}
+            </ClassPicker>
           ),
         },
       ]}

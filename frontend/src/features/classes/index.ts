@@ -1,3 +1,4 @@
+export { ClassPicker } from "./components/ClassPicker"
 export { ClassGrid } from "./components/ClassGrid"
 export { CreateClassForm } from "./components/CreateClassForm"
 export { useClasses } from "./hooks/useClasses"

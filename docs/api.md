@@ -30,6 +30,21 @@ Base URL: `http://localhost:8080`. The interactive reference is at `/docs` and t
 | `GET` | `/teachers/{id}` | admin | `200` |
 | `PUT` | `/teachers/{id}` | admin | `200` |
 | `GET` | `/me/teacher` | teacher | `200` |
+| `GET` | `/classes/{id}/sections` | admin, teacher | `200` |
+| `POST` | `/classes/{id}/sections` | admin | `201` |
+| `PUT` | `/sections/{id}` | admin | `200` |
+| `DELETE` | `/sections/{id}` | admin | `204` |
+| `GET` | `/classes/{id}/students` | admin, teacher | `200` |
+| `PUT` | `/sections/{id}/students/{studentId}` | admin | `204` |
+| `DELETE` | `/sections/{id}/students/{studentId}` | admin | `204` |
+| `GET` | `/classes/{id}/subjects` | admin, teacher | `200` |
+| `POST` | `/classes/{id}/subjects` | admin | `201` |
+| `PUT` | `/subjects/{id}` | admin | `200` |
+| `DELETE` | `/subjects/{id}` | admin | `204` |
+| `GET` | `/sections/{id}/routine` | admin, teacher | `200` |
+| `POST` | `/sections/{id}/routine` | admin | `201` |
+| `DELETE` | `/routine/{periodId}` | admin | `204` |
+| `GET` | `/me/routine` | signed in | `200` |
 
 Times are UTC in ISO 8601.
 
@@ -89,6 +104,16 @@ curl -X POST http://localhost:8080/holds/{holdId}/confirm \
 
 `PUT` replaces all editable fields, so a field that is left out is cleared.
 
+## Routine
+
+A period belongs to a section and a subject. The teacher comes from the subject.
+
+```json
+{ "subjectId": "01a29d9d-391d-791b-bc65-7241126384c6", "day": "SUNDAY", "startsAt": "09:00:00", "endsAt": "09:45:00" }
+```
+
+Times are local school times in whole minutes. A period may start at the minute another one ends. `/me/routine` returns the periods a teacher gives, or those of the sections a student is in.
+
 ## Errors
 
 Every error has the same shape. `code` is stable and meant for programs. `message` is usually Bangla text for people; validation errors name the field in English.
@@ -108,6 +133,9 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `404` | `HOLD_NOT_FOUND` | Unknown hold, or a hold of another student |
 | `404` | `STUDENT_NOT_FOUND` | Unknown student, or no confirmed admission yet |
 | `404` | `TEACHER_NOT_FOUND` | Unknown teacher |
+| `404` | `SECTION_NOT_FOUND` | Unknown section |
+| `404` | `SUBJECT_NOT_FOUND` | Unknown subject, or a subject of another class |
+| `404` | `PERIOD_NOT_FOUND` | Unknown period |
 | `409` | `EMAIL_TAKEN` | The email already has an account |
 | `409` | `STUDENT_ID_TAKEN` | The birth registration number already has an account |
 | `409` | `CLASS_FULL` | No seat left |
@@ -115,5 +143,13 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `409` | `HOLD_EXPIRED` | The hold ran out |
 | `409` | `HOLD_CANCELLED` | The hold was cancelled |
 | `409` | `HOLD_ALREADY_CONFIRMED` | A confirmed hold cannot be cancelled |
+| `409` | `SECTION_NAME_TAKEN` | The class already has a section with this name |
+| `409` | `SECTION_IN_USE` | The section still has students or periods |
+| `409` | `STUDENT_NOT_IN_CLASS` | The student is not admitted to the class of the section |
+| `409` | `SUBJECT_NAME_TAKEN` | The class already has a subject with this name |
+| `409` | `SUBJECT_IN_USE` | The subject is in a routine, so it cannot be deleted or left without a teacher |
+| `409` | `SUBJECT_HAS_NO_TEACHER` | Choose a teacher before adding the subject to a routine |
+| `409` | `SECTION_BUSY` | The section has another period at that time |
+| `409` | `TEACHER_BUSY` | The teacher has another period at that time |
 | `429` | `RATE_LIMITED` | Too many applications or sign-in attempts, see the `Retry-After` header |
 | `500` | `INTERNAL_ERROR` | Unexpected failure |

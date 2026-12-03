@@ -14,7 +14,7 @@ The API keeps no seat state in memory. Any number of processes can run against o
 
 ## Code structure
 
-Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`) do not reference each other; what they share lives in `Domain` or `Shared`.
+Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`) do not reference each other; what they share lives in `Domain` or `Shared`.
 
 A request passes through three steps:
 
@@ -32,6 +32,14 @@ erDiagram
   users ||--o| student_profiles : has
   users ||--o| teacher_profiles : has
   classes ||--o{ holds : has
+  classes ||--o{ sections : has
+  classes ||--o{ subjects : has
+  sections ||--o{ section_students : has
+  student_profiles ||--o{ section_students : in
+  teacher_profiles |o--o{ subjects : teaches
+  sections ||--o{ routine_periods : has
+  subjects ||--o{ routine_periods : has
+  teacher_profiles ||--o{ routine_periods : gives
   users {
     uuid id PK
     text email UK
@@ -77,6 +85,31 @@ erDiagram
     timestamptz expires_at
     timestamptz confirmed_at
     timestamptz cancelled_at
+  }
+  sections {
+    uuid id PK
+    uuid class_id FK
+    text name "unique in the class"
+  }
+  section_students {
+    uuid class_id PK, FK
+    uuid student_user_id PK, FK
+    uuid section_id FK
+  }
+  subjects {
+    uuid id PK
+    uuid class_id FK
+    text name "unique in the class"
+    uuid teacher_user_id FK "optional"
+  }
+  routine_periods {
+    uuid id PK
+    uuid section_id FK
+    uuid subject_id FK
+    uuid teacher_user_id FK
+    int day "0 is Sunday"
+    time starts_at
+    time ends_at
   }
 ```
 
@@ -129,6 +162,13 @@ sequenceDiagram
 Confirming a hold and creating the student profile happen in one transaction, so there is never a paid admission without a profile. A student who is admitted to a second class keeps the same profile. The classes of a student are read from confirmed holds rather than stored again.
 
 A teacher profile is created together with the teacher account.
+
+## Sections and routine
+
+- **One section per class.** The key of `section_students` is the class and the student, so moving a student replaces the old row.
+- **No clashes.** Two exclusion constraints on `routine_periods` reject overlapping times on the same day, one for the section and one for the teacher. They use the `btree_gist` extension.
+- **Teacher on each period.** The constraint needs the teacher in the same row, so the subject's teacher is copied there. Changing the teacher of a subject updates its periods in the same transaction and fails if the new teacher is busy.
+- **One change at a time.** Adding a period or updating a subject takes an advisory lock. The constraints alone keep the data correct, but overlapping inserts could deadlock on them.
 
 ## Expiry
 

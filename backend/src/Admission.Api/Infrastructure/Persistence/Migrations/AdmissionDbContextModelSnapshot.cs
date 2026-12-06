@@ -22,6 +22,49 @@ namespace Admission.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Admission.Domain.AttendanceRecord", b =>
+                {
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("section_id");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_user_id");
+
+                    b.Property<DateTimeOffset>("MarkedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("marked_at");
+
+                    b.Property<Guid>("MarkedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("marked_by_user_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("SectionId", "Date", "StudentUserId")
+                        .HasName("pk_attendance_records");
+
+                    b.HasIndex("MarkedByUserId")
+                        .HasDatabaseName("ix_attendance_records_marked_by_user_id");
+
+                    b.HasIndex("StudentUserId", "Date")
+                        .HasDatabaseName("ix_attendance_records_student_user_id_date");
+
+                    b.ToTable("attendance_records", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_attendance_records_status", "status IN ('PRESENT','ABSENT','LATE')");
+                        });
+                });
+
             modelBuilder.Entity("Admission.Domain.ClassEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -396,6 +439,30 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_users_student_id", "(role = 'STUDENT') = (student_id IS NOT NULL)");
                         });
+                });
+
+            modelBuilder.Entity("Admission.Domain.AttendanceRecord", b =>
+                {
+                    b.HasOne("Admission.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("MarkedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_attendance_records_users_marked_by_user_id");
+
+                    b.HasOne("Admission.Domain.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_attendance_records_sections_section_id");
+
+                    b.HasOne("Admission.Domain.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_attendance_records_student_profiles_student_user_id");
                 });
 
             modelBuilder.Entity("Admission.Domain.Hold", b =>

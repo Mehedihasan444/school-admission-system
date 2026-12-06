@@ -32,6 +32,7 @@ public static class AuthenticationModule
 
     services.AddHttpContextAccessor();
     services.AddScoped<CurrentUser>();
+    services.AddScoped<TeachingAccess>();
     return services;
   }
 

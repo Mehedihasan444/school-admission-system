@@ -37,6 +37,15 @@ public sealed class SectionQueryService(AdmissionDbContext db)
         .ToListAsync(ct);
   }
 
+  public async Task<IReadOnlyList<MySectionResponse>> GetForTeacherAsync(Guid teacherUserId, CancellationToken ct) =>
+      await (
+          from section in db.Sections
+          join @class in db.Classes on section.ClassId equals @class.Id
+          where db.RoutinePeriods.Any(p => p.SectionId == section.Id && p.TeacherUserId == teacherUserId)
+          orderby @class.Name, section.Name
+          select new MySectionResponse(section.Id, section.Name, @class.Name))
+          .ToListAsync(ct);
+
   private async Task EnsureClassExistsAsync(Guid classId, CancellationToken ct)
   {
     if (!await db.Classes.AnyAsync(c => c.Id == classId, ct))

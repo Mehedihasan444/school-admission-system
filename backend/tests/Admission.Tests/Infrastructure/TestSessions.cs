@@ -17,11 +17,19 @@ public static class TestSessions
     return (client, await SignInAsync(client, response));
   }
 
-  public static async Task<(HttpClient Client, UserResponse User)> CreateTeacherAsync(
-      this ApiFactory factory, string email, string fullName = "Karim Ahmed")
+  public static Task<(HttpClient Client, UserResponse User)> CreateTeacherAsync(
+      this ApiFactory factory, string email, string fullName = "Karim Ahmed") =>
+      factory.CreateStaffAsync("TEACHER", email, fullName);
+
+  /// <summary>Unlike a generated admin token, this one belongs to a user in the database.</summary>
+  public static Task<(HttpClient Client, UserResponse User)> CreateAdminAsync(this ApiFactory factory) =>
+      factory.CreateStaffAsync("ADMIN", "head@school.test", "Head Teacher");
+
+  private static async Task<(HttpClient Client, UserResponse User)> CreateStaffAsync(
+      this ApiFactory factory, string role, string email, string fullName)
   {
     var created = await factory.CreateClient().WithRole(UserRole.Admin).PostAsJsonAsync("/users",
-        new { fullName, email, password = TestAccounts.Password, role = "TEACHER" });
+        new { fullName, email, password = TestAccounts.Password, role });
     created.EnsureSuccessStatusCode();
 
     var client = factory.CreateClient();

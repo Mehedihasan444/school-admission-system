@@ -1,10 +1,13 @@
 using System.Security.Claims;
+using Admission.Domain;
 
 namespace Admission.Common.Auth;
 
 public sealed class CurrentUser(IHttpContextAccessor accessor)
 {
   public Guid Id => Guid.Parse(GetClaim(AppClaims.UserId));
+
+  public bool IsAdmin => GetClaim(AppClaims.Role) == nameof(UserRole.Admin);
 
   public string StudentId => GetClaim(AppClaims.StudentId);
 

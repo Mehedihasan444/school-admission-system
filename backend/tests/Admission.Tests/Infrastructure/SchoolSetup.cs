@@ -25,4 +25,14 @@ public sealed class SchoolSetup(ApiFactory factory)
   public Task<HttpResponseMessage> AddPeriodAsync(
       Guid sectionId, Guid subjectId, string startsAt, string endsAt, string day = "SUNDAY") =>
       Admin.PostAsJsonAsync($"/sections/{sectionId}/routine", new { subjectId, day, startsAt, endsAt });
+
+  /// <summary>Admits a new student to the class and puts them in the section.</summary>
+  public async Task<(HttpClient Client, Guid Id)> PlaceStudentAsync(
+      string classId, Guid sectionId, string studentId, string fullName = "Rahim Uddin")
+  {
+    var (client, user) = await factory.RegisterStudentAsync(studentId, fullName);
+    await client.AdmitAsync(classId);
+    (await Admin.PutAsync($"/sections/{sectionId}/students/{user.Id}", null)).EnsureSuccessStatusCode();
+    return (client, Guid.Parse(user.Id));
+  }
 }

@@ -20,6 +20,7 @@ public static class SectionsModule
     ListClassStudentsEndpoint.Map(app);
     AssignStudentEndpoint.Map(app);
     UnassignStudentEndpoint.Map(app);
+    ListMySectionsEndpoint.Map(app);
     return app;
   }
 }

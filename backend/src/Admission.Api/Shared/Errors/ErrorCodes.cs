@@ -19,6 +19,8 @@ public static class ErrorCodes
   public const string StudentNotInClass = "STUDENT_NOT_IN_CLASS";
   public const string SectionBusy = "SECTION_BUSY";
   public const string TeacherBusy = "TEACHER_BUSY";
+  public const string NotYourSection = "NOT_YOUR_SECTION";
+  public const string StudentNotInSection = "STUDENT_NOT_IN_SECTION";
   public const string ClassFull = "CLASS_FULL";
   public const string AlreadyApplied = "ALREADY_APPLIED";
   public const string HoldExpired = "HOLD_EXPIRED";

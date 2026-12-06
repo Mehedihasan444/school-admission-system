@@ -56,6 +56,12 @@ public sealed class AppException(int status, string code, string message) : Exce
   public static AppException TeacherBusy() =>
       new(409, ErrorCodes.TeacherBusy, ErrorMessages.TeacherBusy);
 
+  public static AppException NotYourSection() =>
+      new(403, ErrorCodes.NotYourSection, ErrorMessages.NotYourSection);
+
+  public static AppException StudentNotInSection() =>
+      new(409, ErrorCodes.StudentNotInSection, ErrorMessages.StudentNotInSection);
+
   public static AppException ClassFull() =>
       new(409, ErrorCodes.ClassFull, ErrorMessages.ClassFull);
 

@@ -1,7 +1,10 @@
 export const queryKeys = {
+  attendance: ["attendance"] as const,
   classes: ["classes"] as const,
+  myAttendance: ["my-attendance"] as const,
   myHolds: ["my-holds"] as const,
   myRoutine: ["my-routine"] as const,
+  mySections: ["my-sections"] as const,
   myStudentProfile: ["my-student-profile"] as const,
   myTeacherProfile: ["my-teacher-profile"] as const,
   routine: ["routine"] as const,

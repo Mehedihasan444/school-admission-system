@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import * as routineApi from "@/features/routine/api/routineApi"
 import { RoutineEditor } from "@/features/routine/components/RoutineEditor"
-import * as sectionsApi from "@/features/sections/api/sectionsApi"
 import * as subjectsApi from "@/features/subjects/api/subjectsApi"
 import { ApiError } from "@/shared/api/ApiError"
 import { messages } from "@/shared/i18n/messages.bn"
@@ -12,7 +11,7 @@ import { messages } from "@/shared/i18n/messages.bn"
 function renderEditor() {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RoutineEditor classId="c-1" />
+      <RoutineEditor classId="c-1" sectionId="a" />
     </QueryClientProvider>
   )
 }
@@ -23,9 +22,6 @@ function fill(label: string, value: string) {
 
 describe("RoutineEditor", () => {
   beforeEach(() => {
-    vi.spyOn(sectionsApi, "listSections").mockResolvedValue([
-      { id: "a", classId: "c-1", name: "A", studentCount: 0 },
-    ])
     vi.spyOn(subjectsApi, "listSubjects").mockResolvedValue([
       {
         id: "math",
@@ -36,15 +32,6 @@ describe("RoutineEditor", () => {
       },
     ])
     vi.spyOn(routineApi, "getSectionRoutine").mockResolvedValue([])
-  })
-
-  it("asks for a section first", async () => {
-    vi.spyOn(sectionsApi, "listSections").mockResolvedValue([])
-    renderEditor()
-
-    expect(
-      await screen.findByText(messages.routine.noSections)
-    ).toBeInTheDocument()
   })
 
   it("adds a period and explains a clash", async () => {

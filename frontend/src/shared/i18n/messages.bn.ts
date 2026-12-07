@@ -55,6 +55,8 @@ export const messages = {
     teachers: "শিক্ষক",
     sections: "section",
     routine: "রুটিন",
+    admission: "ভর্তি",
+    attendance: "হাজিরা",
     profile: "আমার প্রোফাইল",
   },
 
@@ -119,6 +121,8 @@ export const messages = {
     studentsHeading: "শিক্ষার্থীদের section",
     noStudents: "এই class-এ এখনো কেউ ভর্তি হয়নি।",
     unassigned: "ঠিক করা হয়নি",
+    createFirst: "আগে এই class-এ একটি section তৈরি করুন।",
+    noneTaught: "রুটিনে আপনার কোনো section নেই।",
   },
 
   subjects: {
@@ -142,10 +146,24 @@ export const messages = {
     add: "যোগ করুন",
     adding: "যোগ হচ্ছে...",
     empty: "রুটিনে এখনো কোনো ক্লাস নেই।",
-    noSections: "রুটিন বানাতে আগে এই class-এ একটি section তৈরি করুন।",
     subjectRequired: "বিষয় বাছাই করুন।",
     timeRequired: "সময় দিন।",
     endsBeforeStart: "শেষের সময় শুরুর পরে হতে হবে।",
+  },
+
+  attendance: {
+    heading: "হাজিরা",
+    myHeading: "আমার হাজিরা",
+    date: "তারিখ",
+    noStudents: "এই section-এ কোনো শিক্ষার্থী নেই।",
+    empty: "এখনো কোনো হাজিরা নেওয়া হয়নি।",
+    markRestPresent: "বাকি সবাই উপস্থিত",
+    saved: "হাজিরা সংরক্ষণ হয়েছে।",
+    status: {
+      PRESENT: "উপস্থিত",
+      LATE: "দেরি",
+      ABSENT: "অনুপস্থিত",
+    } as const,
   },
 
   days: {
@@ -232,12 +250,16 @@ export const messages = {
     periodNotFound: "ক্লাসটি রুটিনে খুঁজে পাওয়া যায়নি।",
     sectionNameTaken: "এই class-এ একই নামের section আছে।",
     subjectNameTaken: "এই class-এ একই নামের বিষয় আছে।",
-    sectionInUse: "এই section-এ শিক্ষার্থী বা রুটিন আছে। আগে সেগুলো সরান।",
+    sectionInUse:
+      "এই section-এ শিক্ষার্থী, রুটিন বা হাজিরা আছে, তাই মোছা যাবে না।",
     subjectInUse: "এই বিষয়টি রুটিনে আছে। আগে রুটিন থেকে সরান।",
     subjectHasNoTeacher: "আগে এই বিষয়ের শিক্ষক ঠিক করুন।",
     studentNotInClass: "শিক্ষার্থী এই class-এ ভর্তি নয়।",
     sectionBusy: "এই সময়ে section-এর অন্য ক্লাস আছে।",
     teacherBusy: "এই সময়ে শিক্ষকের অন্য ক্লাস আছে।",
+    notYourSection: "আপনি এই section-এ ক্লাস নেন না।",
+    studentNotInSection:
+      "শিক্ষার্থী এখন এই section-এ নেই। তালিকাটি আবার খুলুন।",
     holdNotFound: "আবেদনটি খুঁজে পাওয়া যায়নি।",
     holdCancelled: "এই আবেদনটি ইতিমধ্যে বাতিল করা হয়েছে।",
     holdAlreadyConfirmed: "এই আবেদনটি ইতিমধ্যে নিশ্চিত করা হয়েছে।",

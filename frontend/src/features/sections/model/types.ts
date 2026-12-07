@@ -17,3 +17,9 @@ export interface SectionChange {
   from: string | null
   to: string | null
 }
+
+export interface MySection {
+  id: string
+  name: string
+  className: string
+}

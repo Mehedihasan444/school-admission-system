@@ -1,10 +1,15 @@
 import { Fragment } from "react"
 
 import { HomeTabs } from "@/app/HomeTabs"
+import { AttendanceSheet } from "@/features/attendance"
 import { CreateTeacherForm } from "@/features/auth"
 import { ClassGrid, ClassPicker, CreateClassForm } from "@/features/classes"
 import { RoutineEditor } from "@/features/routine"
-import { SectionPanel, SectionStudents } from "@/features/sections"
+import {
+  SectionPanel,
+  SectionPicker,
+  SectionStudents,
+} from "@/features/sections"
 import { StudentList } from "@/features/students"
 import { SubjectPanel } from "@/features/subjects"
 import { TeacherList } from "@/features/teachers"
@@ -61,7 +66,32 @@ export function AdminHome() {
           label: messages.tabs.routine,
           content: (
             <ClassPicker>
-              {(classId) => <RoutineEditor key={classId} classId={classId} />}
+              {(classId) => (
+                <SectionPicker key={classId} classId={classId}>
+                  {(sectionId) => (
+                    <RoutineEditor
+                      key={sectionId}
+                      classId={classId}
+                      sectionId={sectionId}
+                    />
+                  )}
+                </SectionPicker>
+              )}
+            </ClassPicker>
+          ),
+        },
+        {
+          id: "attendance",
+          label: messages.tabs.attendance,
+          content: (
+            <ClassPicker>
+              {(classId) => (
+                <SectionPicker key={classId} classId={classId}>
+                  {(sectionId) => (
+                    <AttendanceSheet key={sectionId} sectionId={sectionId} />
+                  )}
+                </SectionPicker>
+              )}
             </ClassPicker>
           ),
         },

@@ -1,5 +1,6 @@
 import type {
   ClassStudent,
+  MySection,
   Section,
   SectionChange,
 } from "@/features/sections/model/types"
@@ -43,4 +44,8 @@ export async function changeSection({
       method: "DELETE",
     })
   }
+}
+
+export function listMySections(): Promise<MySection[]> {
+  return api<MySection[]>("/me/sections")
 }

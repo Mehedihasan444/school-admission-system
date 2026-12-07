@@ -21,6 +21,8 @@ export const errorMessages: Record<string, string> = {
   STUDENT_NOT_IN_CLASS: messages.errors.studentNotInClass,
   SECTION_BUSY: messages.errors.sectionBusy,
   TEACHER_BUSY: messages.errors.teacherBusy,
+  NOT_YOUR_SECTION: messages.errors.notYourSection,
+  STUDENT_NOT_IN_SECTION: messages.errors.studentNotInSection,
   HOLD_NOT_FOUND: messages.errors.holdNotFound,
   HOLD_CANCELLED: messages.errors.holdCancelled,
   HOLD_ALREADY_CONFIRMED: messages.errors.holdAlreadyConfirmed,

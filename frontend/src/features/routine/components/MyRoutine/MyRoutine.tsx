@@ -12,17 +12,8 @@ function getClassLabel(period: Period): string {
   return `${period.className} (${period.sectionName})`
 }
 
-/** A student without a routine yet sees nothing; a teacher sees an empty list. */
 export function MyRoutine({ viewer }: MyRoutineProps) {
   const routineQuery = useMyRoutine()
-
-  if (
-    viewer === "student" &&
-    !routineQuery.error &&
-    !routineQuery.data?.length
-  ) {
-    return null
-  }
 
   return (
     <section

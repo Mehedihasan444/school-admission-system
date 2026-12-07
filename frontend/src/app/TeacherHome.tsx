@@ -1,6 +1,8 @@
 import { HomeTabs } from "@/app/HomeTabs"
+import { AttendanceSheet } from "@/features/attendance"
 import { ClassGrid } from "@/features/classes"
 import { MyRoutine } from "@/features/routine"
+import { MySectionPicker } from "@/features/sections"
 import { StudentList } from "@/features/students"
 import { MyTeacherProfile } from "@/features/teachers"
 import { messages } from "@/shared/i18n/messages.bn"
@@ -23,6 +25,17 @@ export function TeacherHome() {
           id: "routine",
           label: messages.tabs.routine,
           content: <MyRoutine viewer="teacher" />,
+        },
+        {
+          id: "attendance",
+          label: messages.tabs.attendance,
+          content: (
+            <MySectionPicker>
+              {(sectionId) => (
+                <AttendanceSheet key={sectionId} sectionId={sectionId} />
+              )}
+            </MySectionPicker>
+          ),
         },
         {
           id: "profile",

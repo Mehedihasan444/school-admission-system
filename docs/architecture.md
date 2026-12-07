@@ -14,7 +14,7 @@ The API keeps no seat state in memory. Any number of processes can run against o
 
 ## Code structure
 
-Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`) do not reference each other; what they share lives in `Domain` or `Shared`.
+Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`, `Attendance`) do not reference each other; what they share lives in `Domain` or `Shared`.
 
 A request passes through three steps:
 
@@ -40,6 +40,8 @@ erDiagram
   sections ||--o{ routine_periods : has
   subjects ||--o{ routine_periods : has
   teacher_profiles ||--o{ routine_periods : gives
+  sections ||--o{ attendance_records : has
+  student_profiles ||--o{ attendance_records : has
   users {
     uuid id PK
     text email UK
@@ -111,6 +113,14 @@ erDiagram
     time starts_at
     time ends_at
   }
+  attendance_records {
+    uuid section_id PK, FK
+    date date PK
+    uuid student_user_id PK, FK
+    text status "PRESENT, LATE, ABSENT"
+    uuid marked_by_user_id FK
+    timestamptz marked_at
+  }
 ```
 
 `holds.student_id` holds the same number as `users.student_id`. There is no foreign key, because holds made before accounts existed have no user.
@@ -169,6 +179,10 @@ A teacher profile is created together with the teacher account.
 - **No clashes.** Two exclusion constraints on `routine_periods` reject overlapping times on the same day, one for the section and one for the teacher. They use the `btree_gist` extension.
 - **Teacher on each period.** The constraint needs the teacher in the same row, so the subject's teacher is copied there. Changing the teacher of a subject updates its periods in the same transaction and fails if the new teacher is busy.
 - **One change at a time.** Adding a period or updating a subject takes an advisory lock. The constraints alone keep the data correct, but overlapping inserts could deadlock on them.
+
+## Attendance
+
+A teacher can open a section only if it is in their routine. A record keeps the section it was marked in, so moving a student does not change the past. The key is the section, the day and the student, so saving a day twice replaces the status instead of adding a row.
 
 ## Expiry
 

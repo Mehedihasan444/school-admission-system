@@ -45,6 +45,10 @@ Base URL: `http://localhost:8080`. The interactive reference is at `/docs` and t
 | `POST` | `/sections/{id}/routine` | admin | `201` |
 | `DELETE` | `/routine/{periodId}` | admin | `204` |
 | `GET` | `/me/routine` | signed in | `200` |
+| `GET` | `/me/sections` | teacher | `200` |
+| `GET` | `/sections/{id}/attendance/{date}` | admin, teacher of the section | `200` |
+| `PUT` | `/sections/{id}/attendance/{date}` | admin, teacher of the section | `204` |
+| `GET` | `/me/attendance` | student | `200` |
 
 Times are UTC in ISO 8601.
 
@@ -114,6 +118,14 @@ A period belongs to a section and a subject. The teacher comes from the subject.
 
 Times are local school times in whole minutes. A period may start at the minute another one ends. `/me/routine` returns the periods a teacher gives, or those of the sections a student is in.
 
+## Attendance
+
+```json
+{ "entries": [{ "studentId": "01a29d9e-f488-7dfe-bb16-02d1197f0530", "status": "PRESENT" }] }
+```
+
+`status` is `PRESENT`, `LATE` or `ABSENT`. The date is written as `2026-12-22` and cannot be in the future. Students that are left out keep the status they had.
+
 ## Errors
 
 Every error has the same shape. `code` is stable and meant for programs. `message` is usually Bangla text for people; validation errors name the field in English.
@@ -129,6 +141,7 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `401` | `UNAUTHENTICATED` | Not signed in, or the token has expired |
 | `401` | `INVALID_CREDENTIALS` | Wrong email or password |
 | `403` | `FORBIDDEN` | The role may not do this |
+| `403` | `NOT_YOUR_SECTION` | The teacher has no period in this section |
 | `404` | `CLASS_NOT_FOUND` | Unknown class |
 | `404` | `HOLD_NOT_FOUND` | Unknown hold, or a hold of another student |
 | `404` | `STUDENT_NOT_FOUND` | Unknown student, or no confirmed admission yet |
@@ -144,7 +157,8 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `409` | `HOLD_CANCELLED` | The hold was cancelled |
 | `409` | `HOLD_ALREADY_CONFIRMED` | A confirmed hold cannot be cancelled |
 | `409` | `SECTION_NAME_TAKEN` | The class already has a section with this name |
-| `409` | `SECTION_IN_USE` | The section still has students or periods |
+| `409` | `SECTION_IN_USE` | The section still has students, periods or attendance |
+| `409` | `STUDENT_NOT_IN_SECTION` | A student in the list is not in this section now |
 | `409` | `STUDENT_NOT_IN_CLASS` | The student is not admitted to the class of the section |
 | `409` | `SUBJECT_NAME_TAKEN` | The class already has a subject with this name |
 | `409` | `SUBJECT_IN_USE` | The subject is in a routine, so it cannot be deleted or left without a teacher |

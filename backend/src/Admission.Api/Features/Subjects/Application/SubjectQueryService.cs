@@ -20,6 +20,15 @@ public sealed class SubjectQueryService(AdmissionDbContext db)
       await Project(db.Subjects.Where(s => s.Id == id)).FirstOrDefaultAsync(ct)
       ?? throw AppException.SubjectNotFound();
 
+  public async Task<IReadOnlyList<MySubjectResponse>> GetForTeacherAsync(Guid teacherUserId, CancellationToken ct) =>
+      await (
+          from subject in db.Subjects
+          join @class in db.Classes on subject.ClassId equals @class.Id
+          where subject.TeacherUserId == teacherUserId
+          orderby @class.Name, subject.Name
+          select new MySubjectResponse(subject.Id, subject.Name, @class.Id, @class.Name))
+          .ToListAsync(ct);
+
   private IQueryable<SubjectResponse> Project(IQueryable<Subject> subjects) =>
       subjects.OrderBy(s => s.Name).Select(s => new SubjectResponse(
           s.Id,

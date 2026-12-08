@@ -62,6 +62,27 @@ public sealed class AppException(int status, string code, string message) : Exce
   public static AppException StudentNotInSection() =>
       new(409, ErrorCodes.StudentNotInSection, ErrorMessages.StudentNotInSection);
 
+  public static AppException NotYourSubject() =>
+      new(403, ErrorCodes.NotYourSubject, ErrorMessages.NotYourSubject);
+
+  public static AppException ExamNotFound() =>
+      new(404, ErrorCodes.ExamNotFound, ErrorMessages.ExamNotFound);
+
+  public static AppException ExamNameTaken() =>
+      new(409, ErrorCodes.ExamNameTaken, ErrorMessages.ExamNameTaken);
+
+  public static AppException ExamHasMarks() =>
+      new(409, ErrorCodes.ExamHasMarks, ErrorMessages.ExamHasMarks);
+
+  public static AppException ExamPublished() =>
+      new(409, ErrorCodes.ExamPublished, ErrorMessages.ExamPublished);
+
+  public static AppException ExamNotPublished() =>
+      new(409, ErrorCodes.ExamNotPublished, ErrorMessages.ExamNotPublished);
+
+  public static AppException MarksIncomplete() =>
+      new(409, ErrorCodes.MarksIncomplete, ErrorMessages.MarksIncomplete);
+
   public static AppException ClassFull() =>
       new(409, ErrorCodes.ClassFull, ErrorMessages.ClassFull);
 

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Admission.Common.Auth;
 
-/// <summary>Teachers work with the sections in their own routine. Admins work with all of them.</summary>
+/// <summary>Teachers work with the sections in their own routine and the subjects assigned to them. Admins work with all of them.</summary>
 public sealed class TeachingAccess(AdmissionDbContext db, CurrentUser currentUser)
 {
   public async Task EnsureSectionAsync(Guid sectionId, CancellationToken ct)
@@ -17,5 +17,14 @@ public sealed class TeachingAccess(AdmissionDbContext db, CurrentUser currentUse
     var userId = currentUser.Id;
     if (!await db.RoutinePeriods.AnyAsync(p => p.SectionId == sectionId && p.TeacherUserId == userId, ct))
       throw AppException.NotYourSection();
+  }
+
+  public async Task EnsureSubjectAsync(Guid classId, Guid subjectId, CancellationToken ct)
+  {
+    var subject = await db.Subjects.AsNoTracking()
+        .FirstOrDefaultAsync(s => s.Id == subjectId && s.ClassId == classId, ct)
+        ?? throw AppException.SubjectNotFound();
+    if (!currentUser.IsAdmin && subject.TeacherUserId != currentUser.Id)
+      throw AppException.NotYourSubject();
   }
 }

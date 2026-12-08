@@ -16,6 +16,7 @@ public static class SubjectsModule
     CreateSubjectEndpoint.Map(app);
     UpdateSubjectEndpoint.Map(app);
     DeleteSubjectEndpoint.Map(app);
+    ListMySubjectsEndpoint.Map(app);
     return app;
   }
 }

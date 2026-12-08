@@ -21,6 +21,13 @@ public static class ErrorCodes
   public const string TeacherBusy = "TEACHER_BUSY";
   public const string NotYourSection = "NOT_YOUR_SECTION";
   public const string StudentNotInSection = "STUDENT_NOT_IN_SECTION";
+  public const string NotYourSubject = "NOT_YOUR_SUBJECT";
+  public const string ExamNotFound = "EXAM_NOT_FOUND";
+  public const string ExamNameTaken = "EXAM_NAME_TAKEN";
+  public const string ExamHasMarks = "EXAM_HAS_MARKS";
+  public const string ExamPublished = "EXAM_PUBLISHED";
+  public const string ExamNotPublished = "EXAM_NOT_PUBLISHED";
+  public const string MarksIncomplete = "MARKS_INCOMPLETE";
   public const string ClassFull = "CLASS_FULL";
   public const string AlreadyApplied = "ALREADY_APPLIED";
   public const string HoldExpired = "HOLD_EXPIRED";

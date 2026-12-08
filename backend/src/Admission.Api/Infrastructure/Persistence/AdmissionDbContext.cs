@@ -18,6 +18,8 @@ public sealed class AdmissionDbContext : DbContext
   public DbSet<Subject> Subjects => Set<Subject>();
   public DbSet<RoutinePeriod> RoutinePeriods => Set<RoutinePeriod>();
   public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+  public DbSet<Exam> Exams => Set<Exam>();
+  public DbSet<ExamMark> ExamMarks => Set<ExamMark>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

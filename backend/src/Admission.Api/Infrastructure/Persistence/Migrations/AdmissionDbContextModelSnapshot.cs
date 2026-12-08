@@ -95,6 +95,93 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Admission.Domain.Exam", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("class_id");
+
+                    b.Property<int>("FullMarks")
+                        .HasColumnType("integer")
+                        .HasColumnName("full_marks");
+
+                    b.Property<DateOnly>("HeldOn")
+                        .HasColumnType("date")
+                        .HasColumnName("held_on");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_exams");
+
+                    b.HasIndex("ClassId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("uq_exams_class_name");
+
+                    b.ToTable("exams", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_exams_full_marks", "full_marks BETWEEN 1 AND 1000");
+                        });
+                });
+
+            modelBuilder.Entity("Admission.Domain.ExamMark", b =>
+                {
+                    b.Property<Guid>("ExamId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("exam_id");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_user_id");
+
+                    b.Property<DateTimeOffset>("EnteredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("entered_at");
+
+                    b.Property<Guid>("EnteredByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entered_by_user_id");
+
+                    b.Property<decimal>("Score")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("score");
+
+                    b.HasKey("ExamId", "SubjectId", "StudentUserId")
+                        .HasName("pk_exam_marks");
+
+                    b.HasIndex("EnteredByUserId")
+                        .HasDatabaseName("ix_exam_marks_entered_by_user_id");
+
+                    b.HasIndex("StudentUserId")
+                        .HasDatabaseName("ix_exam_marks_student_user_id");
+
+                    b.HasIndex("SubjectId")
+                        .HasDatabaseName("ix_exam_marks_subject_id");
+
+                    b.ToTable("exam_marks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_exam_marks_score", "score >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Admission.Domain.Hold", b =>
                 {
                     b.Property<Guid>("Id")
@@ -463,6 +550,47 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_attendance_records_student_profiles_student_user_id");
+                });
+
+            modelBuilder.Entity("Admission.Domain.Exam", b =>
+                {
+                    b.HasOne("Admission.Domain.ClassEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_exams_classes_class_id");
+                });
+
+            modelBuilder.Entity("Admission.Domain.ExamMark", b =>
+                {
+                    b.HasOne("Admission.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("EnteredByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_exam_marks_users_entered_by_user_id");
+
+                    b.HasOne("Admission.Domain.Exam", null)
+                        .WithMany()
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_exam_marks_exams_exam_id");
+
+                    b.HasOne("Admission.Domain.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_exam_marks_student_profiles_student_user_id");
+
+                    b.HasOne("Admission.Domain.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_exam_marks_subjects_subject_id");
                 });
 
             modelBuilder.Entity("Admission.Domain.Hold", b =>

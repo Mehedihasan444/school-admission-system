@@ -1,9 +1,11 @@
 import { HomeTabs } from "@/app/HomeTabs"
 import { AttendanceSheet } from "@/features/attendance"
 import { ClassGrid } from "@/features/classes"
+import { ExamPicker, MarksSheet } from "@/features/exams"
 import { MyRoutine } from "@/features/routine"
 import { MySectionPicker } from "@/features/sections"
 import { StudentList } from "@/features/students"
+import { MySubjectPicker } from "@/features/subjects"
 import { MyTeacherProfile } from "@/features/teachers"
 import { messages } from "@/shared/i18n/messages.bn"
 
@@ -35,6 +37,19 @@ export function TeacherHome() {
                 <AttendanceSheet key={sectionId} sectionId={sectionId} />
               )}
             </MySectionPicker>
+          ),
+        },
+        {
+          id: "exams",
+          label: messages.tabs.exams,
+          content: (
+            <MySubjectPicker>
+              {(subject) => (
+                <ExamPicker key={subject.classId} classId={subject.classId}>
+                  {(exam) => <MarksSheet exam={exam} subjectId={subject.id} />}
+                </ExamPicker>
+              )}
+            </MySubjectPicker>
           ),
         },
         {

@@ -1,5 +1,6 @@
 import { Fragment } from "react"
 
+import { ClassExams } from "@/app/ClassExams"
 import { HomeTabs } from "@/app/HomeTabs"
 import { AttendanceSheet } from "@/features/attendance"
 import { CreateTeacherForm } from "@/features/auth"
@@ -92,6 +93,15 @@ export function AdminHome() {
                   )}
                 </SectionPicker>
               )}
+            </ClassPicker>
+          ),
+        },
+        {
+          id: "exams",
+          label: messages.tabs.exams,
+          content: (
+            <ClassPicker>
+              {(classId) => <ClassExams key={classId} classId={classId} />}
             </ClassPicker>
           ),
         },

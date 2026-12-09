@@ -10,3 +10,10 @@ export interface SubjectInput {
   name: string
   teacherId: string | null
 }
+
+export interface MySubject {
+  id: string
+  name: string
+  classId: string
+  className: string
+}

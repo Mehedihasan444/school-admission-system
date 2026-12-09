@@ -1,4 +1,8 @@
-import type { Subject, SubjectInput } from "@/features/subjects/model/types"
+import type {
+  MySubject,
+  Subject,
+  SubjectInput,
+} from "@/features/subjects/model/types"
 import { api } from "@/shared/api/httpClient"
 
 export function listSubjects(classId: string): Promise<Subject[]> {
@@ -27,4 +31,8 @@ export function updateSubject(
 
 export function deleteSubject(id: string): Promise<void> {
   return api<void>(`/subjects/${id}`, { method: "DELETE" })
+}
+
+export function listMySubjects(): Promise<MySubject[]> {
+  return api<MySubject[]>("/me/subjects")
 }

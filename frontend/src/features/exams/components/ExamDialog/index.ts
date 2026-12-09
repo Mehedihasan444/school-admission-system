@@ -1,0 +1,1 @@
+export { ExamDialog } from "./ExamDialog"

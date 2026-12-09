@@ -57,6 +57,8 @@ export const messages = {
     routine: "রুটিন",
     admission: "ভর্তি",
     attendance: "হাজিরা",
+    exams: "পরীক্ষা",
+    results: "ফলাফল",
     profile: "আমার প্রোফাইল",
   },
 
@@ -134,6 +136,7 @@ export const messages = {
     teacher: "শিক্ষক",
     noTeacher: "ঠিক করা হয়নি",
     empty: "এই class-এ এখনো কোনো বিষয় নেই।",
+    noneTaught: "আপনাকে এখনো কোনো বিষয় দেওয়া হয়নি।",
   },
 
   routine: {
@@ -164,6 +167,42 @@ export const messages = {
       LATE: "দেরি",
       ABSENT: "অনুপস্থিত",
     } as const,
+  },
+
+  exams: {
+    heading: "পরীক্ষার তালিকা",
+    add: "নতুন পরীক্ষা",
+    hint: "একই পূর্ণমান সব বিষয়ে প্রযোজ্য হবে।",
+    name: "পরীক্ষা",
+    namePlaceholder: "যেমন অর্ধবার্ষিক ২০২৬",
+    heldOn: "তারিখ",
+    fullMarks: "পূর্ণমান",
+    state: "ফলাফল",
+    published: "প্রকাশিত",
+    draft: "প্রকাশ হয়নি",
+    publish: "ফলাফল প্রকাশ",
+    unpublish: "প্রকাশ বাতিল",
+    empty: "এই class-এ এখনো কোনো পরীক্ষা নেই।",
+    noExams: "নম্বর দিতে আগে একটি পরীক্ষা থাকতে হবে।",
+    dateRequired: "তারিখ দিন।",
+    fullMarksInvalid: "পূর্ণমান ১ থেকে ১০০০ এর মধ্যে হতে হবে।",
+  },
+
+  marks: {
+    score: "নম্বর",
+    noStudents: "এই class-এ এখনো কেউ ভর্তি হয়নি।",
+    saved: "নম্বর সংরক্ষণ হয়েছে।",
+    locked: "ফলাফল প্রকাশ হয়ে গেছে, তাই নম্বর বদলানো যাবে না।",
+    invalid: "নম্বর ০ থেকে পূর্ণমানের মধ্যে হতে হবে।",
+  },
+
+  results: {
+    heading: "ফলাফল",
+    myHeading: "আমার ফলাফল",
+    total: "মোট",
+    gpa: "GPA",
+    grade: "গ্রেড",
+    empty: "এখনো কোনো ফলাফল প্রকাশ হয়নি।",
   },
 
   days: {
@@ -252,7 +291,8 @@ export const messages = {
     subjectNameTaken: "এই class-এ একই নামের বিষয় আছে।",
     sectionInUse:
       "এই section-এ শিক্ষার্থী, রুটিন বা হাজিরা আছে, তাই মোছা যাবে না।",
-    subjectInUse: "এই বিষয়টি রুটিনে আছে। আগে রুটিন থেকে সরান।",
+    subjectInUse:
+      "বিষয়টি রুটিনে বা পরীক্ষার নম্বরে ব্যবহার হয়েছে, তাই এই পরিবর্তন করা যাবে না।",
     subjectHasNoTeacher: "আগে এই বিষয়ের শিক্ষক ঠিক করুন।",
     studentNotInClass: "শিক্ষার্থী এই class-এ ভর্তি নয়।",
     sectionBusy: "এই সময়ে section-এর অন্য ক্লাস আছে।",
@@ -260,6 +300,14 @@ export const messages = {
     notYourSection: "আপনি এই section-এ ক্লাস নেন না।",
     studentNotInSection:
       "শিক্ষার্থী এখন এই section-এ নেই। তালিকাটি আবার খুলুন।",
+    notYourSubject: "আপনি এই বিষয় পড়ান না।",
+    examNotFound: "পরীক্ষাটি খুঁজে পাওয়া যায়নি।",
+    examNameTaken: "এই class-এ একই নামের পরীক্ষা আছে।",
+    examHasMarks: "এই পরীক্ষায় নম্বর দেওয়া হয়েছে, তাই মোছা যাবে না।",
+    examPublished: "ফলাফল প্রকাশ হয়ে গেছে, তাই নম্বর বদলানো যাবে না।",
+    examNotPublished: "ফলাফল এখনো প্রকাশ হয়নি।",
+    marksIncomplete:
+      "সব শিক্ষার্থীর সব বিষয়ের নম্বর দেওয়া হয়নি। কেউ অনুপস্থিত থাকলে 0 দিন।",
     holdNotFound: "আবেদনটি খুঁজে পাওয়া যায়নি।",
     holdCancelled: "এই আবেদনটি ইতিমধ্যে বাতিল করা হয়েছে।",
     holdAlreadyConfirmed: "এই আবেদনটি ইতিমধ্যে নিশ্চিত করা হয়েছে।",

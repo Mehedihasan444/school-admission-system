@@ -1,5 +1,4 @@
 import { useState } from "react"
-import { CheckCircle2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -19,6 +18,7 @@ import type {
 } from "@/features/attendance/model/types"
 import { InlineError } from "@/shared/components/InlineError"
 import { ListCard } from "@/shared/components/ListCard"
+import { SavedNote } from "@/shared/components/SavedNote"
 import { messages } from "@/shared/i18n/messages.bn"
 
 interface DaySheetProps {
@@ -84,13 +84,7 @@ export function DaySheet({ sectionId, date, rows }: DaySheetProps) {
 
       {mutation.error ? <InlineError error={mutation.error} /> : null}
       {mutation.isSuccess ? (
-        <div
-          className="flex items-center gap-1.5 text-xs font-medium text-emerald-600"
-          role="status"
-        >
-          <CheckCircle2 className="size-3.5" />
-          <span>{messages.attendance.saved}</span>
-        </div>
+        <SavedNote message={messages.attendance.saved} />
       ) : null}
 
       {rows.length > 0 ? (

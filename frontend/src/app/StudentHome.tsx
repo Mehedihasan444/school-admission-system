@@ -1,6 +1,7 @@
 import { AdmissionPage } from "@/app/AdmissionPage"
 import { HomeTabs } from "@/app/HomeTabs"
 import { MyAttendance } from "@/features/attendance"
+import { MyResults } from "@/features/exams"
 import { useMyHolds } from "@/features/holds"
 import { MyRoutine } from "@/features/routine"
 import { messages } from "@/shared/i18n/messages.bn"
@@ -24,6 +25,11 @@ export function StudentHome() {
       id: "attendance",
       label: messages.tabs.attendance,
       content: <MyAttendance />,
+    },
+    {
+      id: "results",
+      label: messages.tabs.results,
+      content: <MyResults />,
     },
   ]
 

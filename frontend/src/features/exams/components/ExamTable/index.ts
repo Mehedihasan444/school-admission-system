@@ -1,0 +1,1 @@
+export { ExamTable } from "./ExamTable"

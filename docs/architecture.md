@@ -14,7 +14,7 @@ The API keeps no seat state in memory. Any number of processes can run against o
 
 ## Code structure
 
-Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`, `Attendance`) do not reference each other; what they share lives in `Domain` or `Shared`.
+Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`, `Attendance`, `Exams`) do not reference each other; what they share lives in `Domain` or `Shared`.
 
 A request passes through three steps:
 
@@ -42,6 +42,10 @@ erDiagram
   teacher_profiles ||--o{ routine_periods : gives
   sections ||--o{ attendance_records : has
   student_profiles ||--o{ attendance_records : has
+  classes ||--o{ exams : has
+  exams ||--o{ exam_marks : has
+  subjects ||--o{ exam_marks : in
+  student_profiles ||--o{ exam_marks : gets
   users {
     uuid id PK
     text email UK
@@ -64,6 +68,22 @@ erDiagram
     text phone
     text subject
     date joined_on
+  }
+  exams {
+    uuid id PK
+    uuid class_id FK
+    text name "unique in the class"
+    date held_on
+    int full_marks
+    timestamptz published_at "null until published"
+  }
+  exam_marks {
+    uuid exam_id PK, FK
+    uuid subject_id PK, FK
+    uuid student_user_id PK, FK
+    numeric score
+    uuid entered_by_user_id FK
+    timestamptz entered_at
   }
   refresh_tokens {
     uuid id PK
@@ -183,6 +203,12 @@ A teacher profile is created together with the teacher account.
 ## Attendance
 
 A teacher can open a section only if it is in their routine. A record keeps the section it was marked in, so moving a student does not change the past. The key is the section, the day and the student, so saving a day twice replaces the status instead of adding a row.
+
+## Exams and results
+
+- **Grades are calculated, not stored.** Only scores are in the database. `GradeRules` turns them into letters and points when results are read, so a corrected mark can never disagree with its grade.
+- **GPA.** The average point of all subjects. Failing one subject fails the exam.
+- **Publishing locks the marks.** Publishing takes the exam row `FOR UPDATE` and entering marks takes it `FOR SHARE`, so marks cannot change while the completeness check runs. To correct a published mark, an admin withdraws the results first.
 
 ## Expiry
 

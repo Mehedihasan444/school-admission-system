@@ -49,6 +49,16 @@ Base URL: `http://localhost:8080`. The interactive reference is at `/docs` and t
 | `GET` | `/sections/{id}/attendance/{date}` | admin, teacher of the section | `200` |
 | `PUT` | `/sections/{id}/attendance/{date}` | admin, teacher of the section | `204` |
 | `GET` | `/me/attendance` | student | `200` |
+| `GET` | `/me/subjects` | teacher | `200` |
+| `GET` | `/classes/{id}/exams` | admin, teacher | `200` |
+| `POST` | `/classes/{id}/exams` | admin | `201` |
+| `DELETE` | `/exams/{id}` | admin | `204` |
+| `PUT` | `/exams/{id}/publication` | admin | `204` |
+| `DELETE` | `/exams/{id}/publication` | admin | `204` |
+| `GET` | `/exams/{id}/subjects/{subjectId}/marks` | admin, teacher of the subject | `200` |
+| `PUT` | `/exams/{id}/subjects/{subjectId}/marks` | admin, teacher of the subject | `204` |
+| `GET` | `/exams/{id}/results` | admin, teacher | `200` |
+| `GET` | `/me/results` | student | `200` |
 
 Times are UTC in ISO 8601.
 
@@ -126,6 +136,16 @@ Times are local school times in whole minutes. A period may start at the minute 
 
 `status` is `PRESENT`, `LATE` or `ABSENT`. The date is written as `2026-12-22` and cannot be in the future. Students that are left out keep the status they had.
 
+## Exams and marks
+
+Create an exam with `{ "name": "Half yearly", "heldOn": "2026-12-01", "fullMarks": 100 }`. The full marks apply to every subject. Enter marks like this:
+
+```json
+{ "entries": [{ "studentId": "01a29d9e-f488-7dfe-bb16-02d1197f0530", "score": 72.5 }] }
+```
+
+A student who missed the exam gets `0`. Results are visible to students after publishing, which needs a mark for every student in every subject.
+
 ## Errors
 
 Every error has the same shape. `code` is stable and meant for programs. `message` is usually Bangla text for people; validation errors name the field in English.
@@ -161,9 +181,16 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `409` | `STUDENT_NOT_IN_SECTION` | A student in the list is not in this section now |
 | `409` | `STUDENT_NOT_IN_CLASS` | The student is not admitted to the class of the section |
 | `409` | `SUBJECT_NAME_TAKEN` | The class already has a subject with this name |
-| `409` | `SUBJECT_IN_USE` | The subject is in a routine, so it cannot be deleted or left without a teacher |
+| `409` | `SUBJECT_IN_USE` | The subject has periods or marks, so it cannot be deleted, or left without a teacher while it has periods |
 | `409` | `SUBJECT_HAS_NO_TEACHER` | Choose a teacher before adding the subject to a routine |
 | `409` | `SECTION_BUSY` | The section has another period at that time |
 | `409` | `TEACHER_BUSY` | The teacher has another period at that time |
+| `403` | `NOT_YOUR_SUBJECT` | The subject belongs to another teacher |
+| `404` | `EXAM_NOT_FOUND` | Unknown exam |
+| `409` | `EXAM_NAME_TAKEN` | The class already has an exam with this name |
+| `409` | `EXAM_HAS_MARKS` | An exam with marks cannot be deleted |
+| `409` | `EXAM_PUBLISHED` | Marks are locked while the results are published |
+| `409` | `EXAM_NOT_PUBLISHED` | Results are not available yet |
+| `409` | `MARKS_INCOMPLETE` | Some student has no mark in some subject |
 | `429` | `RATE_LIMITED` | Too many applications or sign-in attempts, see the `Retry-After` header |
 | `500` | `INTERNAL_ERROR` | Unexpected failure |

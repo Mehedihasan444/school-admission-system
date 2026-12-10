@@ -182,6 +182,110 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Admission.Domain.Fee", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("ClassId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("class_id");
+
+                    b.Property<DateOnly>("DueOn")
+                        .HasColumnType("date")
+                        .HasColumnName("due_on");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fees");
+
+                    b.HasIndex("ClassId", "Title")
+                        .IsUnique()
+                        .HasDatabaseName("uq_fees_class_title");
+
+                    b.ToTable("fees", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fees_amount", "amount > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Admission.Domain.FeePayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("FeeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fee_id");
+
+                    b.Property<DateTimeOffset>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<long>("ReceiptNo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("receipt_no");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("ReceiptNo"));
+
+                    b.Property<Guid>("ReceivedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("received_by_user_id");
+
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("student_user_id");
+
+                    b.Property<DateTimeOffset?>("VoidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voided_at");
+
+                    b.Property<Guid?>("VoidedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("voided_by_user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fee_payments");
+
+                    b.HasIndex("ReceiptNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_fee_payments_receipt_no");
+
+                    b.HasIndex("ReceivedByUserId")
+                        .HasDatabaseName("ix_fee_payments_received_by_user_id");
+
+                    b.HasIndex("StudentUserId")
+                        .HasDatabaseName("ix_fee_payments_student_user_id");
+
+                    b.HasIndex("VoidedByUserId")
+                        .HasDatabaseName("ix_fee_payments_voided_by_user_id");
+
+                    b.HasIndex("FeeId", "StudentUserId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_fee_payments_active")
+                        .HasFilter("voided_at IS NULL");
+
+                    b.ToTable("fee_payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_fee_payments_voided", "(voided_at IS NULL) = (voided_by_user_id IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Admission.Domain.Hold", b =>
                 {
                     b.Property<Guid>("Id")
@@ -591,6 +695,46 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_exam_marks_subjects_subject_id");
+                });
+
+            modelBuilder.Entity("Admission.Domain.Fee", b =>
+                {
+                    b.HasOne("Admission.Domain.ClassEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fees_classes_class_id");
+                });
+
+            modelBuilder.Entity("Admission.Domain.FeePayment", b =>
+                {
+                    b.HasOne("Admission.Domain.Fee", null)
+                        .WithMany()
+                        .HasForeignKey("FeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fee_payments_fees_fee_id");
+
+                    b.HasOne("Admission.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReceivedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fee_payments_users_received_by_user_id");
+
+                    b.HasOne("Admission.Domain.StudentProfile", null)
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fee_payments_student_profiles_student_user_id");
+
+                    b.HasOne("Admission.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("VoidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_fee_payments_users_voided_by_user_id");
                 });
 
             modelBuilder.Entity("Admission.Domain.Hold", b =>

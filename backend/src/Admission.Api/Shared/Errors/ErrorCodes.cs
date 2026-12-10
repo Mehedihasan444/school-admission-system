@@ -28,6 +28,11 @@ public static class ErrorCodes
   public const string ExamPublished = "EXAM_PUBLISHED";
   public const string ExamNotPublished = "EXAM_NOT_PUBLISHED";
   public const string MarksIncomplete = "MARKS_INCOMPLETE";
+  public const string FeeNotFound = "FEE_NOT_FOUND";
+  public const string PaymentNotFound = "PAYMENT_NOT_FOUND";
+  public const string FeeTitleTaken = "FEE_TITLE_TAKEN";
+  public const string FeeHasPayments = "FEE_HAS_PAYMENTS";
+  public const string FeeAlreadyPaid = "FEE_ALREADY_PAID";
   public const string ClassFull = "CLASS_FULL";
   public const string AlreadyApplied = "ALREADY_APPLIED";
   public const string HoldExpired = "HOLD_EXPIRED";

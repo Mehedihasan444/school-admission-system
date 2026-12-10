@@ -83,6 +83,21 @@ public sealed class AppException(int status, string code, string message) : Exce
   public static AppException MarksIncomplete() =>
       new(409, ErrorCodes.MarksIncomplete, ErrorMessages.MarksIncomplete);
 
+  public static AppException FeeNotFound() =>
+      new(404, ErrorCodes.FeeNotFound, ErrorMessages.FeeNotFound);
+
+  public static AppException PaymentNotFound() =>
+      new(404, ErrorCodes.PaymentNotFound, ErrorMessages.PaymentNotFound);
+
+  public static AppException FeeTitleTaken() =>
+      new(409, ErrorCodes.FeeTitleTaken, ErrorMessages.FeeTitleTaken);
+
+  public static AppException FeeHasPayments() =>
+      new(409, ErrorCodes.FeeHasPayments, ErrorMessages.FeeHasPayments);
+
+  public static AppException FeeAlreadyPaid() =>
+      new(409, ErrorCodes.FeeAlreadyPaid, ErrorMessages.FeeAlreadyPaid);
+
   public static AppException ClassFull() =>
       new(409, ErrorCodes.ClassFull, ErrorMessages.ClassFull);
 

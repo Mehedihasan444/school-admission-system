@@ -59,6 +59,13 @@ Base URL: `http://localhost:8080`. The interactive reference is at `/docs` and t
 | `PUT` | `/exams/{id}/subjects/{subjectId}/marks` | admin, teacher of the subject | `204` |
 | `GET` | `/exams/{id}/results` | admin, teacher | `200` |
 | `GET` | `/me/results` | student | `200` |
+| `GET` | `/classes/{id}/fees` | admin | `200` |
+| `POST` | `/classes/{id}/fees` | admin | `201` |
+| `DELETE` | `/fees/{id}` | admin | `204` |
+| `GET` | `/fees/{id}/students` | admin | `200` |
+| `POST` | `/fees/{id}/payments` | admin | `201` |
+| `DELETE` | `/payments/{receiptNo}` | admin | `204` |
+| `GET` | `/me/fees` | student | `200` |
 
 Times are UTC in ISO 8601.
 
@@ -146,6 +153,10 @@ Create an exam with `{ "name": "Half yearly", "heldOn": "2026-12-01", "fullMarks
 
 A student who missed the exam gets `0`. Results are visible to students after publishing, which needs a mark for every student in every subject.
 
+## Fees
+
+Create a fee with `{ "title": "January tuition", "amount": 1500.50, "dueOn": "2027-01-10" }`. It applies to every student admitted to the class. Record a payment with `{ "studentId": "..." }`; the response has the `receiptNo` and `paidAt`. Payments are always for the full amount and are recorded by the office; there is no online payment.
+
 ## Errors
 
 Every error has the same shape. `code` is stable and meant for programs. `message` is usually Bangla text for people; validation errors name the field in English.
@@ -192,5 +203,10 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `409` | `EXAM_PUBLISHED` | Marks are locked while the results are published |
 | `409` | `EXAM_NOT_PUBLISHED` | Results are not available yet |
 | `409` | `MARKS_INCOMPLETE` | Some student has no mark in some subject |
+| `404` | `FEE_NOT_FOUND` | Unknown fee |
+| `404` | `PAYMENT_NOT_FOUND` | Unknown receipt, or already voided |
+| `409` | `FEE_TITLE_TAKEN` | The class already has a fee with this title |
+| `409` | `FEE_HAS_PAYMENTS` | A fee with payment records cannot be deleted |
+| `409` | `FEE_ALREADY_PAID` | The student has already paid this fee |
 | `429` | `RATE_LIMITED` | Too many applications or sign-in attempts, see the `Retry-After` header |
 | `500` | `INTERNAL_ERROR` | Unexpected failure |

@@ -14,7 +14,7 @@ The API keeps no seat state in memory. Any number of processes can run against o
 
 ## Code structure
 
-Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`, `Attendance`, `Exams`) do not reference each other; what they share lives in `Domain` or `Shared`.
+Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`, `Attendance`, `Exams`, `Fees`) do not reference each other; what they share lives in `Domain` or `Shared`.
 
 A request passes through three steps:
 
@@ -46,6 +46,9 @@ erDiagram
   exams ||--o{ exam_marks : has
   subjects ||--o{ exam_marks : in
   student_profiles ||--o{ exam_marks : gets
+  classes ||--o{ fees : charges
+  fees ||--o{ fee_payments : has
+  student_profiles ||--o{ fee_payments : pays
   users {
     uuid id PK
     text email UK
@@ -84,6 +87,23 @@ erDiagram
     numeric score
     uuid entered_by_user_id FK
     timestamptz entered_at
+  }
+  fees {
+    uuid id PK
+    uuid class_id FK
+    text title "unique in the class"
+    numeric amount
+    date due_on
+  }
+  fee_payments {
+    uuid id PK
+    bigint receipt_no "unique"
+    uuid fee_id FK
+    uuid student_user_id FK
+    uuid received_by_user_id FK
+    timestamptz paid_at
+    timestamptz voided_at "null while valid"
+    uuid voided_by_user_id FK
   }
   refresh_tokens {
     uuid id PK
@@ -209,6 +229,11 @@ A teacher can open a section only if it is in their routine. A record keeps the 
 - **Grades are calculated, not stored.** Only scores are in the database. `GradeRules` turns them into letters and points when results are read, so a corrected mark can never disagree with its grade.
 - **GPA.** The average point of all subjects. Failing one subject fails the exam.
 - **Publishing locks the marks.** Publishing takes the exam row `FOR UPDATE` and entering marks takes it `FOR SHARE`, so marks cannot change while the completeness check runs. To correct a published mark, an admin withdraws the results first.
+
+## Fees
+
+- **No double payment.** A partial unique index allows one payment per fee and student where `voided_at` is null, so two clerks cannot record the same payment twice.
+- **Nothing is erased.** A mistake is voided with the time and the person, and the fee can then be paid again under a new receipt number. A fee with payment records cannot be deleted, and its amount cannot be edited.
 
 ## Expiry
 

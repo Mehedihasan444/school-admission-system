@@ -5,6 +5,7 @@ import { HomeTabs } from "@/app/HomeTabs"
 import { AttendanceSheet } from "@/features/attendance"
 import { CreateTeacherForm } from "@/features/auth"
 import { ClassGrid, ClassPicker, CreateClassForm } from "@/features/classes"
+import { FeePanel, FeePayments, FeePicker } from "@/features/fees"
 import { RoutineEditor } from "@/features/routine"
 import {
   SectionPanel,
@@ -102,6 +103,22 @@ export function AdminHome() {
           content: (
             <ClassPicker>
               {(classId) => <ClassExams key={classId} classId={classId} />}
+            </ClassPicker>
+          ),
+        },
+        {
+          id: "fees",
+          label: messages.tabs.fees,
+          content: (
+            <ClassPicker>
+              {(classId) => (
+                <Fragment key={classId}>
+                  <FeePanel classId={classId} />
+                  <FeePicker classId={classId}>
+                    {(feeId) => <FeePayments key={feeId} feeId={feeId} />}
+                  </FeePicker>
+                </Fragment>
+              )}
             </ClassPicker>
           ),
         },

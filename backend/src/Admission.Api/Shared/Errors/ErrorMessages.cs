@@ -36,6 +36,7 @@ public static class ErrorMessages
   public const string FeeTitleTaken = "এই class-এ একই নামের ফি আছে।";
   public const string FeeHasPayments = "এই ফি-তে জমার রেকর্ড আছে, তাই মোছা যাবে না।";
   public const string FeeAlreadyPaid = "এই শিক্ষার্থীর ফি আগেই জমা হয়েছে।";
+  public const string NoticeNotFound = "নোটিশটি খুঁজে পাওয়া যায়নি।";
   public const string ValidationError = "দেওয়া তথ্যে ভুল আছে। অনুগ্রহ করে যাচাই করুন।";
   public const string InvalidStudentId = "জন্ম নিবন্ধন নম্বর ১৭ অঙ্কের হতে হবে।";
   public const string Unauthenticated = "আগে লগইন করুন।";

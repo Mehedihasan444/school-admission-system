@@ -98,6 +98,9 @@ public sealed class AppException(int status, string code, string message) : Exce
   public static AppException FeeAlreadyPaid() =>
       new(409, ErrorCodes.FeeAlreadyPaid, ErrorMessages.FeeAlreadyPaid);
 
+  public static AppException NoticeNotFound() =>
+      new(404, ErrorCodes.NoticeNotFound, ErrorMessages.NoticeNotFound);
+
   public static AppException ClassFull() =>
       new(409, ErrorCodes.ClassFull, ErrorMessages.ClassFull);
 

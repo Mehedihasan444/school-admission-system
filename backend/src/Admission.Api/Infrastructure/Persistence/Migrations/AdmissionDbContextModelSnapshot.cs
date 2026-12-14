@@ -340,6 +340,54 @@ namespace Admission.Infrastructure.Persistence.Migrations
                     b.ToTable("holds", (string)null);
                 });
 
+            modelBuilder.Entity("Admission.Domain.Notice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Audience")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("audience");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("PostedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("posted_at");
+
+                    b.Property<Guid>("PostedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("posted_by_user_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notices");
+
+                    b.HasIndex("PostedAt")
+                        .HasDatabaseName("ix_notices_posted_at");
+
+                    b.HasIndex("PostedByUserId")
+                        .HasDatabaseName("ix_notices_posted_by_user_id");
+
+                    b.ToTable("notices", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_notices_audience", "audience IN ('EVERYONE','TEACHERS','STUDENTS')");
+                        });
+                });
+
             modelBuilder.Entity("Admission.Domain.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -745,6 +793,16 @@ namespace Admission.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_holds_classes_class_id");
+                });
+
+            modelBuilder.Entity("Admission.Domain.Notice", b =>
+                {
+                    b.HasOne("Admission.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("PostedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notices_users_posted_by_user_id");
                 });
 
             modelBuilder.Entity("Admission.Domain.RefreshToken", b =>

@@ -22,6 +22,7 @@ public sealed class AdmissionDbContext : DbContext
   public DbSet<ExamMark> ExamMarks => Set<ExamMark>();
   public DbSet<Fee> Fees => Set<Fee>();
   public DbSet<FeePayment> FeePayments => Set<FeePayment>();
+  public DbSet<Notice> Notices => Set<Notice>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

@@ -33,6 +33,7 @@ public static class ErrorCodes
   public const string FeeTitleTaken = "FEE_TITLE_TAKEN";
   public const string FeeHasPayments = "FEE_HAS_PAYMENTS";
   public const string FeeAlreadyPaid = "FEE_ALREADY_PAID";
+  public const string NoticeNotFound = "NOTICE_NOT_FOUND";
   public const string ClassFull = "CLASS_FULL";
   public const string AlreadyApplied = "ALREADY_APPLIED";
   public const string HoldExpired = "HOLD_EXPIRED";

@@ -9,6 +9,8 @@ public sealed class CurrentUser(IHttpContextAccessor accessor)
 
   public bool IsAdmin => GetClaim(AppClaims.Role) == nameof(UserRole.Admin);
 
+  public bool IsTeacher => GetClaim(AppClaims.Role) == nameof(UserRole.Teacher);
+
   public string StudentId => GetClaim(AppClaims.StudentId);
 
   private string GetClaim(string type) =>

@@ -85,3 +85,10 @@ export function formatTimeBn(value: string): string {
     hour12: true,
   }).format(new Date(`1970-01-01T${value}Z`))
 }
+
+/** Format an amount of money in taka. */
+export function formatAmount(amount: number): string {
+  return `৳${new Intl.NumberFormat("bn-BD", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  }).format(amount)}`
+}

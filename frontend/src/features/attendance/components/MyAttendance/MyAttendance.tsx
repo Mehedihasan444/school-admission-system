@@ -9,6 +9,7 @@ import {
 import { useMyAttendance } from "@/features/attendance/hooks/useMyAttendance"
 import { ListCard } from "@/shared/components/ListCard"
 import { QueryResult } from "@/shared/components/QueryResult"
+import { StatTile } from "@/shared/components/StatTile"
 import { messages } from "@/shared/i18n/messages.bn"
 import { formatDateBn, formatNumberBn } from "@/shared/lib/format"
 
@@ -35,15 +36,11 @@ export function MyAttendance() {
                 { label: statusLabels.LATE, count: late },
                 { label: statusLabels.ABSENT, count: absent },
               ].map(({ label, count }) => (
-                <div
+                <StatTile
                   key={label}
-                  className="rounded-xl border bg-card p-4 shadow-xs"
-                >
-                  <dt className="text-xs text-muted-foreground">{label}</dt>
-                  <dd className="text-2xl font-bold">
-                    {formatNumberBn(count)}
-                  </dd>
-                </div>
+                  label={label}
+                  value={formatNumberBn(count)}
+                />
               ))}
             </dl>
             <ListCard

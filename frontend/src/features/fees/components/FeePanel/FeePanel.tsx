@@ -13,13 +13,12 @@ import {
 import { FeeDialog } from "@/features/fees/components/FeeDialog"
 import { useDeleteFee } from "@/features/fees/hooks/useDeleteFee"
 import { useFees } from "@/features/fees/hooks/useFees"
-import { formatAmount } from "@/features/fees/model/amount"
 import { InlineError } from "@/shared/components/InlineError"
 import { ListCard } from "@/shared/components/ListCard"
 import { QueryResult } from "@/shared/components/QueryResult"
 import { SectionHeading } from "@/shared/components/SectionHeading"
 import { messages } from "@/shared/i18n/messages.bn"
-import { formatDateBn, formatNumberBn } from "@/shared/lib/format"
+import { formatAmount, formatDateBn, formatNumberBn } from "@/shared/lib/format"
 
 interface FeePanelProps {
   classId: string

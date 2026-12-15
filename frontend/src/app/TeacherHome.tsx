@@ -2,6 +2,7 @@ import { HomeTabs } from "@/app/HomeTabs"
 import { AttendanceSheet } from "@/features/attendance"
 import { ClassGrid } from "@/features/classes"
 import { ExamPicker, MarksSheet } from "@/features/exams"
+import { NoticeBoard } from "@/features/notices"
 import { MyRoutine } from "@/features/routine"
 import { MySectionPicker } from "@/features/sections"
 import { StudentList } from "@/features/students"
@@ -13,6 +14,11 @@ export function TeacherHome() {
   return (
     <HomeTabs
       tabs={[
+        {
+          id: "notices",
+          label: messages.tabs.notices,
+          content: <NoticeBoard />,
+        },
         {
           id: "classes",
           label: messages.tabs.classes,

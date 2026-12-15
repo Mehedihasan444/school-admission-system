@@ -1,7 +1,6 @@
 export const messages = {
-  appTitle: "স্কুল ভর্তি",
-  appSubtitle:
-    "প্রথমে আসা, প্রথমে ভর্তি — seat hold করুন, তারপর ফি দিয়ে নিশ্চিত করুন।",
+  appTitle: "স্কুল ম্যানেজমেন্ট",
+  appSubtitle: "ভর্তি, রুটিন, হাজিরা, ফলাফল ও ফি এক জায়গায়।",
   retry: "আবার চেষ্টা করুন",
   genericErrorTitle: "সমস্যা হয়েছে",
 
@@ -50,6 +49,8 @@ export const messages = {
   },
 
   tabs: {
+    dashboard: "ড্যাশবোর্ড",
+    notices: "নোটিশ",
     classes: "class",
     students: "শিক্ষার্থী",
     teachers: "শিক্ষক",
@@ -234,6 +235,36 @@ export const messages = {
     amountInvalid: "টাকা ০-এর বেশি এবং ১০,০০,০০০-এর মধ্যে হতে হবে।",
   },
 
+  dashboard: {
+    heading: "এক নজরে স্কুল",
+    students: "ভর্তি শিক্ষার্থী",
+    teachers: "শিক্ষক",
+    classes: "class",
+    seats: "পূরণ হওয়া seat",
+    totalSeats: "মোট seat",
+    attendanceToday: "আজকের উপস্থিতি",
+    notMarked: "আজ এখনো হাজিরা নেওয়া হয়নি।",
+    collected: "জমা হওয়া ফি",
+    outstanding: "বাকি ফি",
+  },
+
+  notices: {
+    heading: "নোটিশ",
+    add: "নতুন নোটিশ",
+    hint: "সংরক্ষণ করলেই নোটিশটি প্রকাশ হবে।",
+    title: "শিরোনাম",
+    body: "বিস্তারিত",
+    audience: "কারা দেখবে",
+    audiences: {
+      EVERYONE: "সবাই",
+      TEACHERS: "শিক্ষক",
+      STUDENTS: "শিক্ষার্থী",
+    },
+    empty: "এখনো কোনো নোটিশ নেই।",
+    titleRequired: "শিরোনাম লিখুন।",
+    bodyRequired: "বিস্তারিত লিখুন।",
+  },
+
   days: {
     SUNDAY: "রবিবার",
     MONDAY: "সোমবার",
@@ -342,6 +373,7 @@ export const messages = {
     feeTitleTaken: "এই class-এ একই নামের ফি আছে।",
     feeHasPayments: "এই ফি-তে জমার রেকর্ড আছে, তাই মোছা যাবে না।",
     feeAlreadyPaid: "এই শিক্ষার্থীর ফি আগেই জমা হয়েছে।",
+    noticeNotFound: "নোটিশটি খুঁজে পাওয়া যায়নি।",
     holdNotFound: "আবেদনটি খুঁজে পাওয়া যায়নি।",
     holdCancelled: "এই আবেদনটি ইতিমধ্যে বাতিল করা হয়েছে।",
     holdAlreadyConfirmed: "এই আবেদনটি ইতিমধ্যে নিশ্চিত করা হয়েছে।",

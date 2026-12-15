@@ -8,13 +8,12 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useMyFees } from "@/features/fees/hooks/useMyFees"
-import { formatAmount } from "@/features/fees/model/amount"
 import type { MyFee } from "@/features/fees/model/types"
 import { ListCard } from "@/shared/components/ListCard"
 import { QueryResult } from "@/shared/components/QueryResult"
 import { SectionHeading } from "@/shared/components/SectionHeading"
 import { messages } from "@/shared/i18n/messages.bn"
-import { formatDateBn } from "@/shared/lib/format"
+import { formatAmount, formatDateBn } from "@/shared/lib/format"
 
 function FeeState({ fee }: { fee: MyFee }) {
   if (fee.payment) {

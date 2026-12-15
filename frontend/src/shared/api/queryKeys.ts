@@ -1,10 +1,12 @@
 export const queryKeys = {
   attendance: ["attendance"] as const,
   classes: ["classes"] as const,
+  dashboard: ["dashboard"] as const,
   examResults: ["exam-results"] as const,
   exams: ["exams"] as const,
   fees: ["fees"] as const,
   marks: ["marks"] as const,
+  notices: ["notices"] as const,
   myAttendance: ["my-attendance"] as const,
   myFees: ["my-fees"] as const,
   myHolds: ["my-holds"] as const,

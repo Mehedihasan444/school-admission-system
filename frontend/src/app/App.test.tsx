@@ -115,9 +115,25 @@ describe("App", () => {
   })
 
   it("restores an admin session and offers the admin forms", async () => {
-    respond({ "/auth/refresh": () => json(200, sessionBody("ADMIN")) })
+    respond({
+      "/auth/refresh": () => json(200, sessionBody("ADMIN")),
+      "/dashboard": () =>
+        json(200, {
+          classCount: 0,
+          teacherCount: 0,
+          studentCount: 0,
+          totalSeats: 0,
+          confirmedSeats: 0,
+          attendanceToday: { present: 0, late: 0, absent: 0 },
+          fees: { collected: 0, outstanding: 0 },
+        }),
+    })
     renderApp()
 
+    expect(
+      await screen.findByText(messages.dashboard.heading)
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("tab", { name: messages.tabs.classes }))
     expect(
       await screen.findByText(messages.createClass.heading)
     ).toBeInTheDocument()

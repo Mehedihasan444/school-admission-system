@@ -4,7 +4,7 @@ namespace Admission.Common.OpenApi;
 
 public static class OpenApiModule
 {
-  private const string Title = "School Admission API";
+  private const string Title = "School Management API";
   private const string ReferencePath = "/docs";
 
   public static IServiceCollection AddApiDocumentation(this IServiceCollection services) =>

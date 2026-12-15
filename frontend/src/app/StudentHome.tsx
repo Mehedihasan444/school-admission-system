@@ -4,6 +4,7 @@ import { MyAttendance } from "@/features/attendance"
 import { MyResults } from "@/features/exams"
 import { MyFees } from "@/features/fees"
 import { useMyHolds } from "@/features/holds"
+import { NoticeBoard } from "@/features/notices"
 import { MyRoutine } from "@/features/routine"
 import { messages } from "@/shared/i18n/messages.bn"
 
@@ -15,6 +16,11 @@ export function StudentHome() {
     id: "admission",
     label: messages.tabs.admission,
     content: <AdmissionPage />,
+  }
+  const notices = {
+    id: "notices",
+    label: messages.tabs.notices,
+    content: <NoticeBoard />,
   }
   const studentTabs = [
     {
@@ -40,6 +46,10 @@ export function StudentHome() {
   ]
 
   return (
-    <HomeTabs tabs={isAdmitted ? [admission, ...studentTabs] : [admission]} />
+    <HomeTabs
+      tabs={
+        isAdmitted ? [admission, notices, ...studentTabs] : [admission, notices]
+      }
+    />
   )
 }

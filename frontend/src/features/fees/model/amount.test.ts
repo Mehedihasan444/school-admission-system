@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatAmount, parseAmount } from "@/features/fees/model/amount"
+import { parseAmount } from "@/features/fees/model/amount"
 
 describe("parseAmount", () => {
   it.each([
@@ -13,12 +13,5 @@ describe("parseAmount", () => {
 
   it.each(["", "0", "-5", "10.001", "1000001", "abc"])("rejects %s", (text) => {
     expect(parseAmount(text)).toBeNull()
-  })
-})
-
-describe("formatAmount", () => {
-  it("uses Bangla digits", () => {
-    expect(formatAmount(1500)).toBe("৳১,৫০০")
-    expect(formatAmount(1500.5)).toBe("৳১,৫০০.৫০")
   })
 })

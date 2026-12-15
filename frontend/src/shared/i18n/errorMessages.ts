@@ -35,6 +35,7 @@ export const errorMessages: Record<string, string> = {
   FEE_TITLE_TAKEN: messages.errors.feeTitleTaken,
   FEE_HAS_PAYMENTS: messages.errors.feeHasPayments,
   FEE_ALREADY_PAID: messages.errors.feeAlreadyPaid,
+  NOTICE_NOT_FOUND: messages.errors.noticeNotFound,
   HOLD_NOT_FOUND: messages.errors.holdNotFound,
   HOLD_CANCELLED: messages.errors.holdCancelled,
   HOLD_ALREADY_CONFIRMED: messages.errors.holdAlreadyConfirmed,

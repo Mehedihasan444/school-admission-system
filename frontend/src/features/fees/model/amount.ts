@@ -12,9 +12,3 @@ export function parseAmount(text: string): number | null {
   const amount = Number(normalized)
   return amount > 0 && amount <= MAX_AMOUNT ? amount : null
 }
-
-export function formatAmount(amount: number): string {
-  return `৳${new Intl.NumberFormat("bn-BD", {
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-  }).format(amount)}`
-}

@@ -5,7 +5,9 @@ import { HomeTabs } from "@/app/HomeTabs"
 import { AttendanceSheet } from "@/features/attendance"
 import { CreateTeacherForm } from "@/features/auth"
 import { ClassGrid, ClassPicker, CreateClassForm } from "@/features/classes"
+import { DashboardPanel } from "@/features/dashboard"
 import { FeePanel, FeePayments, FeePicker } from "@/features/fees"
+import { NoticeBoard } from "@/features/notices"
 import { RoutineEditor } from "@/features/routine"
 import {
   SectionPanel,
@@ -21,6 +23,16 @@ export function AdminHome() {
   return (
     <HomeTabs
       tabs={[
+        {
+          id: "dashboard",
+          label: messages.tabs.dashboard,
+          content: <DashboardPanel />,
+        },
+        {
+          id: "notices",
+          label: messages.tabs.notices,
+          content: <NoticeBoard canEdit />,
+        },
         {
           id: "classes",
           label: messages.tabs.classes,

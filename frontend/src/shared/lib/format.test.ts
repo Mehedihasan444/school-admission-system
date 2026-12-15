@@ -5,6 +5,7 @@ import {
   formatNumberBn,
   formatRemaining,
   normalizeBanglaDigits,
+  formatAmount,
 } from "@/shared/lib/format"
 
 describe("normalizeBanglaDigits", () => {
@@ -66,5 +67,12 @@ describe("formatExpiryTime", () => {
 
   it("handles invalid dates gracefully", () => {
     expect(formatExpiryTime("invalid")).toBe("invalid")
+  })
+})
+
+describe("formatAmount", () => {
+  it("uses Bangla digits", () => {
+    expect(formatAmount(1500)).toBe("৳১,৫০০")
+    expect(formatAmount(1500.5)).toBe("৳১,৫০০.৫০")
   })
 })

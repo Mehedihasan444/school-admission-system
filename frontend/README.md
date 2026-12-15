@@ -1,6 +1,6 @@
 # Admission web app
 
-React and TypeScript client for the School Admission API. See the [main README](../README.md) for the full system.
+React and TypeScript client for the School Management API. See the [main README](../README.md) for the full system.
 
 ```bash
 pnpm install
@@ -17,7 +17,7 @@ When running outside Docker, add `http://localhost:5173` to `CORS_ALLOWED_ORIGIN
 | `pnpm format:check` | Prettier |
 | `pnpm build` | Production build |
 
-- `features/` holds the sign-in, class, hold, student, teacher, section, subject, routine, attendance, exam and fee features. Each exposes its public parts through `index.ts`.
+- `features/` holds the sign-in, class, hold, student, teacher, section, subject, routine, attendance, exam, fee, notice and dashboard features. Each exposes its public parts through `index.ts`.
 - `shared/` holds the API client, Bangla text and common hooks.
 - `components/ui/` holds generic shadcn/ui primitives.
 - `public/config.js` sets the API address at runtime, so one image works in every environment.

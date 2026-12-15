@@ -66,6 +66,10 @@ Base URL: `http://localhost:8080`. The interactive reference is at `/docs` and t
 | `POST` | `/fees/{id}/payments` | admin | `201` |
 | `DELETE` | `/payments/{receiptNo}` | admin | `204` |
 | `GET` | `/me/fees` | student | `200` |
+| `GET` | `/notices` | signed in | `200` |
+| `POST` | `/notices` | admin | `201` |
+| `DELETE` | `/notices/{id}` | admin | `204` |
+| `GET` | `/dashboard` | admin | `200` |
 
 Times are UTC in ISO 8601.
 
@@ -157,6 +161,14 @@ A student who missed the exam gets `0`. Results are visible to students after pu
 
 Create a fee with `{ "title": "January tuition", "amount": 1500.50, "dueOn": "2027-01-10" }`. It applies to every student admitted to the class. Record a payment with `{ "studentId": "..." }`; the response has the `receiptNo` and `paidAt`. Payments are always for the full amount and are recorded by the office; there is no online payment.
 
+## Notices
+
+```json
+{ "title": "Winter holiday", "body": "School is closed until 31 December.", "audience": "EVERYONE" }
+```
+
+`audience` is `EVERYONE`, `TEACHERS` or `STUDENTS`. The list returns the latest 50 notices meant for the signed-in user; admins get all of them.
+
 ## Errors
 
 Every error has the same shape. `code` is stable and meant for programs. `message` is usually Bangla text for people; validation errors name the field in English.
@@ -208,5 +220,6 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `409` | `FEE_TITLE_TAKEN` | The class already has a fee with this title |
 | `409` | `FEE_HAS_PAYMENTS` | A fee with payment records cannot be deleted |
 | `409` | `FEE_ALREADY_PAID` | The student has already paid this fee |
+| `404` | `NOTICE_NOT_FOUND` | Unknown notice |
 | `429` | `RATE_LIMITED` | Too many applications or sign-in attempts, see the `Retry-After` header |
 | `500` | `INTERNAL_ERROR` | Unexpected failure |

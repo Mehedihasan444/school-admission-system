@@ -1,10 +1,12 @@
-# School Admission System
+# School Management System
 
 [![CI](https://github.com/Mehedihasan444/school-admission-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Mehedihasan444/school-admission-system/actions/workflows/ci.yml)
 
-First-come, first-served school admission that never sells the same seat twice.
+A web app for running a school: admission, student and teacher records, routine, attendance, exams, fees and notices. Admins, teachers and students each get their own view, in Bangla.
 
-Applying **holds** a seat for a limited time. Paying the fee **confirms** it. If the fee is not paid in time, the hold **expires** and the seat goes back to the next student.
+It started as a first-come, first-served admission system that never sells the same seat twice. Applying **holds** a seat for a limited time and paying the fee **confirms** it. If the fee is not paid in time, the hold **expires** and the seat goes back to the next student.
+
+![Admin dashboard](docs/images/dashboard.png)
 
 ![Class list with live seat counts and a running application](docs/images/app.png)
 
@@ -28,6 +30,7 @@ Applying **holds** a seat for a limited time. Paying the fee **confirms** it. If
 - **Attendance.** Teachers mark the sections in their own routine and can correct a day later. Students see their own record.
 - **Exams and results.** Subject teachers enter marks, admins publish. Grades follow the five-point GPA scale used in Bangladesh, and published marks are locked.
 - **Fees.** Admins charge a class, record payments with receipt numbers and void mistakes without losing the record. Students see what they owe.
+- **Notices and dashboard.** Admins post notices to everyone, teachers or students, and see students, seats, attendance and fees at a glance.
 - **Live UI.** Seat counts refresh by polling, and the countdown follows the server clock rather than the browser clock.
 - **Documented API.** OpenAPI document plus an interactive reference at `/docs`.
 - **Operations basics.** Request IDs in logs, rate limiting, health checks and non-root API container.
@@ -124,13 +127,15 @@ backend/
   src/Admission.Api/
     Domain/                      entities and pure rules
     Features/                    Auth, Classes, Holds, Students, Teachers,
-                                 Sections, Subjects, Routine, Attendance, Exams, Fees
+                                 Sections, Subjects, Routine, Attendance, Exams, Fees,
+                                 Notices, Dashboard
     Infrastructure/Persistence/  EF Core, migrations, demo data
     Shared/                      access rules, errors, logging, rate limiting, API docs
   tests/Admission.Tests/
 frontend/src/
   features/                      auth, classes, holds, students, teachers,
-                                 sections, subjects, routine, attendance, exams, fees
+                                 sections, subjects, routine, attendance, exams, fees,
+                                 notices, dashboard
   shared/                        API client, Bangla text, hooks
   components/ui/                 shadcn/ui primitives
 ```
@@ -139,4 +144,5 @@ frontend/src/
 
 - Emails and birth registration numbers are not verified, and there is no password reset yet.
 - Behind a proxy that ends HTTPS, forwarded headers must be configured so the refresh cookie is marked `Secure`.
-- Payment is simulated. Confirming a hold means the fee was paid.
+- Online payment is simulated. Confirming a hold means the admission fee was paid, and other fees are recorded by the office.
+- There is one school year. Moving students up a class is not covered yet.

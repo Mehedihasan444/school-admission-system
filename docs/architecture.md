@@ -14,7 +14,7 @@ The API keeps no seat state in memory. Any number of processes can run against o
 
 ## Code structure
 
-Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`, `Attendance`, `Exams`, `Fees`) do not reference each other; what they share lives in `Domain` or `Shared`.
+Code is grouped by feature. The features (`Auth`, `Classes`, `Holds`, `Students`, `Teachers`, `Sections`, `Subjects`, `Routine`, `Attendance`, `Exams`, `Fees`, `Notices`, `Dashboard`) do not reference each other; what they share lives in `Domain` or `Shared`.
 
 A request passes through three steps:
 
@@ -49,6 +49,7 @@ erDiagram
   classes ||--o{ fees : charges
   fees ||--o{ fee_payments : has
   student_profiles ||--o{ fee_payments : pays
+  users ||--o{ notices : posts
   users {
     uuid id PK
     text email UK
@@ -104,6 +105,14 @@ erDiagram
     timestamptz paid_at
     timestamptz voided_at "null while valid"
     uuid voided_by_user_id FK
+  }
+  notices {
+    uuid id PK
+    text title
+    text body
+    text audience "EVERYONE, TEACHERS, STUDENTS"
+    uuid posted_by_user_id FK
+    timestamptz posted_at
   }
   refresh_tokens {
     uuid id PK
@@ -234,6 +243,10 @@ A teacher can open a section only if it is in their routine. A record keeps the 
 
 - **No double payment.** A partial unique index allows one payment per fee and student where `voided_at` is null, so two clerks cannot record the same payment twice.
 - **Nothing is erased.** A mistake is voided with the time and the person, and the fee can then be paid again under a new receipt number. A fee with payment records cannot be deleted, and its amount cannot be edited.
+
+## Dashboard
+
+The numbers are counted from the tables on every request, so there are no totals to keep in step. Students admitted to two classes count once as students and twice as filled seats.
 
 ## Expiry
 

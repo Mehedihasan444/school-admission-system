@@ -56,7 +56,8 @@ const signedOut = () => json(401, { error: { code: "UNAUTHENTICATED" } })
 describe("App", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock)
-    vi.stubGlobal("scrollTo", vi.fn())
+    // Newer browsers return a promise here.
+    vi.stubGlobal("scrollTo", vi.fn().mockResolvedValue(undefined))
     window.history.replaceState(null, "", "/")
   })
 

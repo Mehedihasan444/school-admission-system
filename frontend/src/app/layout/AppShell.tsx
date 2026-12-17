@@ -20,7 +20,9 @@ export function AppShell({ user, groups }: AppShellProps) {
   const pages = groups.flatMap((group) => group.pages)
   const current = pages.find(({ path }) => path === pathname) ?? pages[0]
 
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div className="lg:pl-60">

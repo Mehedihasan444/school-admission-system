@@ -94,7 +94,7 @@ export function HoldCard({ hold }: HoldCardProps) {
               </span>
             </div>
             <span className="text-xs text-muted-foreground">
-              শেষ হবে {formatExpiryTime(hold.expiresAt)}
+              {messages.holds.expiresAt} {formatExpiryTime(hold.expiresAt)}
             </span>
           </div>
         ) : effective === "CONFIRMED" ? (

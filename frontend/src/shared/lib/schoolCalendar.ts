@@ -1,6 +1,5 @@
 import { getServerNow } from "@/shared/api/serverClock"
-
-const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000
+import { DHAKA_OFFSET_MS } from "@/shared/lib/format"
 
 /** Today in Dhaka as `2026-12-22`. */
 export function getSchoolToday(): string {

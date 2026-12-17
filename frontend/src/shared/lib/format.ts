@@ -1,3 +1,5 @@
+/** Bangladesh has no daylight saving time. */
+export const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000
 const BANGLA_DIGITS = "০১২৩৪৫৬৭৮৯"
 const LATIN_DIGITS = "0123456789"
 
@@ -34,34 +36,22 @@ export function formatRemaining(remainingMs: number): string {
   return `${formatNumberBn(minutes)}:${formatNumberBn(seconds).padStart(2, "০")}`
 }
 
-/**
- * Format a time using Intl DateTimeFormat bn-BD with Asia/Dhaka timezone.
- * Shows date + time when not today; only time when today.
- */
+/** Format a timestamp as a Dhaka time, with the date when it is not today. */
 export function formatExpiryTime(expiresAt: string): string {
   const date = new Date(expiresAt)
   if (Number.isNaN(date.getTime())) {
     return expiresAt
   }
 
-  const now = new Date()
-  const isToday =
-    date.getDate() === now.getDate() &&
-    date.getMonth() === now.getMonth() &&
-    date.getFullYear() === now.getFullYear()
+  const [day, time] = toDhakaIso(date).split("T")
+  const [today] = toDhakaIso(new Date()).split("T")
+  return day === today
+    ? formatTimeBn(time)
+    : `${formatDateBn(day)}, ${formatTimeBn(time)}`
+}
 
-  const options: Intl.DateTimeFormatOptions = {
-    timeZone: "Asia/Dhaka",
-    hour: "2-digit",
-    minute: "2-digit",
-  }
-
-  if (!isToday) {
-    options.day = "2-digit"
-    options.month = "2-digit"
-  }
-
-  return new Intl.DateTimeFormat("bn-BD", options).format(date)
+function toDhakaIso(date: Date): string {
+  return new Date(date.getTime() + DHAKA_OFFSET_MS).toISOString()
 }
 
 /** Format a calendar date (`2015-03-26`) or a timestamp as a Dhaka date. */
@@ -91,14 +81,38 @@ export function formatWeekDateBn(date: string): string {
   }).format(new Date(date))
 }
 
-/** Format a time of day (`09:30:00`). */
+const DAY_PARTS = [
+  { fromHour: 20, name: "রাত" },
+  { fromHour: 18, name: "সন্ধ্যা" },
+  { fromHour: 15, name: "বিকাল" },
+  { fromHour: 12, name: "দুপুর" },
+  { fromHour: 6, name: "সকাল" },
+  { fromHour: 4, name: "ভোর" },
+  { fromHour: 0, name: "রাত" },
+]
+
+function splitTime(value: string): { dayPart: string; clock: string } {
+  const [hour, minute] = value.split(":").map(Number)
+  const dayPart = DAY_PARTS.find(({ fromHour }) => hour >= fromHour)?.name ?? ""
+  return {
+    dayPart,
+    clock: `${formatNumberBn(hour % 12 || 12)}:${formatNumberBn(minute).padStart(2, "০")}`,
+  }
+}
+
+/** Format a time of day (`09:30:00`) the way it is said, "সকাল ৯:৩০". */
 export function formatTimeBn(value: string): string {
-  return new Intl.DateTimeFormat("bn-BD", {
-    timeZone: "UTC",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  }).format(new Date(`1970-01-01T${value}Z`))
+  const { dayPart, clock } = splitTime(value)
+  return `${dayPart} ${clock}`
+}
+
+/** Names the part of the day once when both times fall in it. */
+export function formatTimeRangeBn(startsAt: string, endsAt: string): string {
+  const start = splitTime(startsAt)
+  const end = splitTime(endsAt)
+  return start.dayPart === end.dayPart
+    ? `${start.dayPart} ${start.clock}–${end.clock}`
+    : `${formatTimeBn(startsAt)}–${formatTimeBn(endsAt)}`
 }
 
 /** Format an amount of money in taka. */

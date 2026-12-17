@@ -6,6 +6,8 @@ import {
   formatRemaining,
   normalizeBanglaDigits,
   formatAmount,
+  formatTimeBn,
+  formatTimeRangeBn,
 } from "@/shared/lib/format"
 
 describe("normalizeBanglaDigits", () => {
@@ -65,8 +67,32 @@ describe("formatExpiryTime", () => {
     expect(result).toMatch(/[০-৯]/)
   })
 
+  it("adds the date when it is not today", () => {
+    expect(formatExpiryTime("2020-11-09T13:03:25Z")).toBe(
+      "৯ নভেম্বর, ২০২০, সন্ধ্যা ৭:০৩"
+    )
+  })
+
   it("handles invalid dates gracefully", () => {
     expect(formatExpiryTime("invalid")).toBe("invalid")
+  })
+})
+
+describe("formatTimeBn", () => {
+  it.each([
+    ["00:05:00", "রাত ১২:০৫"],
+    ["09:30:00", "সকাল ৯:৩০"],
+    ["12:00:00", "দুপুর ১২:০০"],
+    ["15:15:00", "বিকাল ৩:১৫"],
+  ])("says %s as %s", (value, expected) => {
+    expect(formatTimeBn(value)).toBe(expected)
+  })
+
+  it("names the part of the day once in a range", () => {
+    expect(formatTimeRangeBn("09:00:00", "09:45:00")).toBe("সকাল ৯:০০–৯:৪৫")
+    expect(formatTimeRangeBn("11:30:00", "12:15:00")).toBe(
+      "সকাল ১১:৩০–দুপুর ১২:১৫"
+    )
   })
 })
 

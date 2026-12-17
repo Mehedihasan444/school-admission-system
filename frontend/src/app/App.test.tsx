@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { App } from "@/app/App"
@@ -49,6 +56,8 @@ const signedOut = () => json(401, { error: { code: "UNAUTHENTICATED" } })
 describe("App", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock)
+    vi.stubGlobal("scrollTo", vi.fn())
+    window.history.replaceState(null, "", "/")
   })
 
   afterEach(() => {
@@ -133,13 +142,76 @@ describe("App", () => {
     expect(
       await screen.findByText(messages.dashboard.heading)
     ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("tab", { name: messages.tabs.classes }))
+    fireEvent.click(screen.getByRole("link", { name: messages.tabs.classes }))
     expect(
       await screen.findByText(messages.createClass.heading)
     ).toBeInTheDocument()
     expect(
-      screen.getByRole("tab", { name: messages.tabs.teachers })
+      screen.getByRole("link", { name: messages.tabs.teachers })
     ).toBeInTheDocument()
+  })
+
+  it("opens the page in the address after a reload", async () => {
+    window.history.replaceState(null, "", "/routine")
+    respond({ "/auth/refresh": () => json(200, sessionBody("TEACHER")) })
+    renderApp()
+
+    expect(
+      await screen.findByRole("heading", { name: messages.tabs.routine })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: messages.tabs.routine })
+    ).toHaveAttribute("aria-current", "page")
+  })
+
+  it("sends people away from pages their role does not have", async () => {
+    window.history.replaceState(null, "", "/fees")
+    respond({ "/auth/refresh": () => json(200, sessionBody("TEACHER")) })
+    renderApp()
+
+    await screen.findByRole("heading", { level: 1 })
+    expect(window.location.pathname).toBe("/notices")
+  })
+
+  it("keeps an admitted student on their page after a reload", async () => {
+    window.history.replaceState(null, "", "/results")
+    respond({
+      "/auth/refresh": () => json(200, sessionBody("STUDENT")),
+      "/me/holds": () =>
+        json(200, [
+          {
+            holdId: "h-1",
+            classId: "c-1",
+            className: "Class 1",
+            status: "CONFIRMED",
+            expiresAt: "2026-11-01T04:10:00Z",
+          },
+        ]),
+    })
+    renderApp()
+
+    expect(
+      await screen.findByRole("heading", { name: messages.tabs.results })
+    ).toBeInTheDocument()
+    expect(window.location.pathname).toBe("/results")
+  })
+
+  it("closes the mobile menu once a page is chosen", async () => {
+    respond({ "/auth/refresh": () => json(200, sessionBody("TEACHER")) })
+    renderApp()
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: messages.layout.openMenu })
+    )
+    const menu = await screen.findByRole("dialog")
+    fireEvent.click(
+      within(menu).getByRole("link", { name: messages.tabs.students })
+    )
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    )
+    expect(window.location.pathname).toBe("/students")
   })
 
   it("returns to the login page after signing out", async () => {

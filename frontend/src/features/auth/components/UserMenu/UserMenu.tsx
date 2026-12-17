@@ -1,6 +1,5 @@
 import { LogOut } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useLogout } from "@/features/auth/hooks/useLogout"
 import type { SessionUser } from "@/shared/api/session"
@@ -15,24 +14,28 @@ export function UserMenu({ user }: UserMenuProps) {
   const mutation = useLogout()
 
   return (
-    <div className="flex flex-col gap-2 sm:items-end">
-      <div className="flex items-center gap-3">
-        <span className="max-w-48 truncate text-sm font-medium text-foreground">
-          {user.fullName}
-        </span>
-        <Badge variant="secondary">{messages.roles[user.role]}</Badge>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={mutation.isPending}
-          onClick={() => mutation.mutate()}
-        >
-          <LogOut aria-hidden="true" />
-          {messages.auth.logout}
-        </Button>
+    <div className="relative flex shrink-0 items-center gap-3">
+      <div className="hidden max-w-52 text-right leading-tight sm:block">
+        <p className="truncate text-sm font-semibold">{user.fullName}</p>
+        <p className="text-xs text-muted-foreground">
+          {messages.roles[user.role]}
+        </p>
       </div>
-      {mutation.error ? <InlineError error={mutation.error} /> : null}
+      <Button
+        type="button"
+        variant="outline"
+        className="h-10 px-3"
+        disabled={mutation.isPending}
+        onClick={() => mutation.mutate()}
+      >
+        <LogOut aria-hidden="true" />
+        {messages.auth.logout}
+      </Button>
+      {mutation.error ? (
+        <div className="absolute top-full right-0 mt-2 w-72">
+          <InlineError error={mutation.error} />
+        </div>
+      ) : null}
     </div>
   )
 }

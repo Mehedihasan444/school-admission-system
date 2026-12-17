@@ -65,11 +65,7 @@ export function LoginForm() {
 
       {mutation.error ? <InlineError error={mutation.error} /> : null}
 
-      <Button
-        type="submit"
-        disabled={mutation.isPending}
-        className="h-9 font-medium"
-      >
+      <Button type="submit" disabled={mutation.isPending} className="mt-1 h-11">
         {mutation.isPending ? messages.auth.loggingIn : messages.auth.login}
       </Button>
     </form>

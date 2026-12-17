@@ -76,6 +76,21 @@ export function formatDateBn(value: string): string {
   }).format(date)
 }
 
+/** Year of a calendar date, without a thousands separator. */
+export function formatYearBn(date: string): string {
+  return new Intl.NumberFormat("bn-BD", { useGrouping: false }).format(
+    Number(date.slice(0, 4))
+  )
+}
+
+/** Format a calendar date with its day of the week. */
+export function formatWeekDateBn(date: string): string {
+  return new Intl.DateTimeFormat("bn-BD", {
+    timeZone: "Asia/Dhaka",
+    dateStyle: "full",
+  }).format(new Date(date))
+}
+
 /** Format a time of day (`09:30:00`). */
 export function formatTimeBn(value: string): string {
   return new Intl.DateTimeFormat("bn-BD", {

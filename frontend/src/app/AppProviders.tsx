@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { BrowserRouter } from "react-router"
+
 import { queryKeys } from "@/shared/api/queryKeys"
 import { getSession, subscribeToSession } from "@/shared/api/session"
 import { ErrorBoundary } from "@/shared/components/ErrorBoundary"
@@ -32,7 +34,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>{children}</BrowserRouter>
+      </QueryClientProvider>
     </ErrorBoundary>
   )
 }

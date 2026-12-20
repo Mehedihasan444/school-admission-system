@@ -1,1 +1,0 @@
-export { CreateTeacherForm } from "./CreateTeacherForm"

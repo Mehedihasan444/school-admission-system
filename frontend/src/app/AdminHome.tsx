@@ -16,8 +16,8 @@ import { ClassExams } from "@/app/ClassExams"
 import { AppShell } from "@/app/layout/AppShell"
 import type { PageGroup } from "@/app/layout/pages"
 import { AttendanceSheet } from "@/features/attendance"
-import { CreateTeacherForm } from "@/features/auth"
-import { ClassGrid, ClassPicker, CreateClassForm } from "@/features/classes"
+import { CreateTeacherButton } from "@/features/auth"
+import { ClassGrid, ClassPicker } from "@/features/classes"
 import { DashboardPanel } from "@/features/dashboard"
 import { FeePanel, FeePayments, FeePicker } from "@/features/fees"
 import { NoticeBoard } from "@/features/notices"
@@ -57,12 +57,7 @@ const groups: PageGroup[] = [
         path: "/classes",
         label: messages.tabs.classes,
         icon: School,
-        content: (
-          <>
-            <CreateClassForm />
-            <ClassGrid />
-          </>
-        ),
+        content: <ClassGrid canCreate />,
       },
       {
         path: "/sections",
@@ -92,12 +87,7 @@ const groups: PageGroup[] = [
         path: "/teachers",
         label: messages.tabs.teachers,
         icon: UserRound,
-        content: (
-          <>
-            <CreateTeacherForm />
-            <TeacherList />
-          </>
-        ),
+        content: <TeacherList action={<CreateTeacherButton />} />,
       },
     ],
   },

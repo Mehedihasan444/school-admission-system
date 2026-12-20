@@ -1,10 +1,18 @@
 import { X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { WEEK_DAYS, type Period } from "@/features/routine/model/types"
+import {
+  WEEK_DAYS,
+  type Period,
+  type WeekDay,
+} from "@/features/routine/model/types"
+import { cn } from "@/lib/utils"
 import { ListCard } from "@/shared/components/ListCard"
 import { messages } from "@/shared/i18n/messages.bn"
-import { formatTimeBn } from "@/shared/lib/format"
+import { formatTimeRangeBn } from "@/shared/lib/format"
+import { getSchoolToday } from "@/shared/lib/schoolCalendar"
+
+const WEEKEND: WeekDay[] = ["FRIDAY", "SATURDAY"]
 
 interface WeekRoutineProps {
   periods: Period[]
@@ -14,39 +22,50 @@ interface WeekRoutineProps {
   onRemove?: (period: Period) => void
 }
 
+/** One column per day on wide screens, one block per day on phones. */
 export function WeekRoutine({
   periods,
   getDetail,
   onRemove,
 }: WeekRoutineProps) {
+  const today = WEEK_DAYS[new Date(getSchoolToday()).getUTCDay()]
   const days = WEEK_DAYS.map((day) => ({
     day,
     periods: periods.filter((period) => period.day === day),
-  })).filter((group) => group.periods.length > 0)
+  })).filter(
+    (group) => group.periods.length > 0 || !WEEKEND.includes(group.day)
+  )
 
   return (
-    <ListCard isEmpty={days.length === 0} emptyMessage={messages.routine.empty}>
-      <div className="divide-y">
+    <ListCard
+      isEmpty={periods.length === 0}
+      emptyMessage={messages.routine.empty}
+    >
+      <div className="grid divide-y lg:auto-cols-fr lg:grid-flow-col lg:divide-x lg:divide-y-0">
         {days.map((group) => (
           <div
             key={group.day}
-            className="flex flex-col gap-2 p-4 sm:flex-row sm:gap-4"
+            className={cn(
+              "min-w-0",
+              group.periods.length === 0 && "hidden lg:block"
+            )}
           >
-            <h3 className="w-24 shrink-0 text-sm font-semibold sm:pt-2">
+            <h3
+              className={cn(
+                "border-b bg-muted/60 px-3 py-2.5 text-sm font-semibold",
+                group.day === today && "bg-primary text-primary-foreground"
+              )}
+            >
               {messages.days[group.day]}
             </h3>
-            <ul className="grid flex-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="divide-y">
               {group.periods.map((period) => (
-                <li
-                  key={period.id}
-                  className="flex items-start justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2"
-                >
-                  <div className="min-w-0 text-sm">
+                <li key={period.id} className="flex items-start gap-1 p-3">
+                  <div className="min-w-0 flex-1 text-sm">
                     <div className="text-xs text-muted-foreground">
-                      {formatTimeBn(period.startsAt)} –{" "}
-                      {formatTimeBn(period.endsAt)}
+                      {formatTimeRangeBn(period.startsAt, period.endsAt)}
                     </div>
-                    <div className="font-medium wrap-anywhere">
+                    <div className="mt-0.5 font-semibold wrap-anywhere">
                       {period.subjectName}
                     </div>
                     <div className="text-xs wrap-anywhere text-muted-foreground">
@@ -58,7 +77,8 @@ export function WeekRoutine({
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${messages.list.delete}: ${messages.days[period.day]}, ${period.subjectName}, ${formatTimeBn(period.startsAt)}`}
+                      className="-mt-1 -mr-1.5 text-muted-foreground"
+                      aria-label={`${messages.list.delete}: ${messages.days[period.day]}, ${period.subjectName}, ${formatTimeRangeBn(period.startsAt, period.endsAt)}`}
                       onClick={() => onRemove(period)}
                     >
                       <X aria-hidden="true" />

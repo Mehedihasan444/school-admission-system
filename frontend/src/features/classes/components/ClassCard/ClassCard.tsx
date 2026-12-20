@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { SeatBar } from "@/features/classes/components/SeatBar"
 import type { ClassSummary } from "@/features/classes/model/types"
 import type { HoldStatus } from "@/features/holds"
 import { cn } from "@/lib/utils"
@@ -25,15 +26,6 @@ export function ClassCard({
   const hasActiveApplication =
     applicationStatus === "HELD" || applicationStatus === "CONFIRMED"
 
-  const confirmedPct =
-    classSummary.totalSeats > 0
-      ? (classSummary.confirmedSeats / classSummary.totalSeats) * 100
-      : 0
-  const heldPct =
-    classSummary.totalSeats > 0
-      ? (classSummary.heldSeats / classSummary.totalSeats) * 100
-      : 0
-
   const buttonLabel = (() => {
     if (isApplying) return messages.classes.applying
     if (applicationStatus === "HELD") return messages.classes.applied
@@ -51,19 +43,18 @@ export function ClassCard({
   return (
     <div
       className={cn(
-        "group flex flex-col justify-between rounded-xl border bg-card p-5 shadow-xs transition-all duration-200 hover:shadow-md",
+        "group flex flex-col justify-between rounded-xl border bg-card p-5 shadow-xs",
         hasActiveApplication && applicationStatus === "CONFIRMED"
           ? "border-emerald-300 ring-1 ring-emerald-300/40 dark:border-emerald-800"
           : hasActiveApplication && applicationStatus === "HELD"
             ? "border-amber-300 ring-1 ring-amber-300/40 dark:border-amber-800"
-            : "hover:border-foreground/20"
+            : ""
       )}
     >
       <div className="flex flex-col gap-4">
-        {/* Card Header: Class name and status badge */}
         <div className="flex items-start justify-between gap-3">
           <h3
-            className="line-clamp-1 text-base font-semibold tracking-tight text-foreground"
+            className="text-base font-semibold tracking-tight wrap-anywhere text-foreground"
             title={classSummary.name}
           >
             {classSummary.name}
@@ -95,8 +86,6 @@ export function ClassCard({
             </Badge>
           ) : null}
         </div>
-
-        {/* Seat Metric Highlight */}
         <div className="flex items-baseline justify-between">
           <div className="flex items-baseline gap-2">
             <span
@@ -111,50 +100,27 @@ export function ClassCard({
           </div>
           <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
             <Users className="size-3.5 text-muted-foreground/70" />
-            <span>মোট {formatNumberBn(classSummary.totalSeats)}</span>
+            <span>
+              {messages.list.total} {formatNumberBn(classSummary.totalSeats)}
+            </span>
           </div>
         </div>
-
-        {/* Segmented Capacity Progress Bar */}
         <div className="flex flex-col gap-2">
-          <div
-            className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted/80 ring-1 ring-foreground/5"
-            role="progressbar"
-            aria-valuenow={classSummary.confirmedSeats + classSummary.heldSeats}
-            aria-valuemin={0}
-            aria-valuemax={classSummary.totalSeats}
-          >
-            {confirmedPct > 0 && (
-              <div
-                className="h-full bg-emerald-500 transition-all duration-300"
-                style={{ width: `${confirmedPct}%` }}
-                title={`নিশ্চিত: ${classSummary.confirmedSeats}`}
-              />
-            )}
-            {heldPct > 0 && (
-              <div
-                className="h-full bg-amber-400 transition-all duration-300"
-                style={{ width: `${heldPct}%` }}
-                title={`hold করা: ${classSummary.heldSeats}`}
-              />
-            )}
-          </div>
-
-          {/* Seat breakdown legend */}
+          <SeatBar classSummary={classSummary} />
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-block size-2 rounded-full bg-emerald-500" />
-              নিশ্চিত {formatNumberBn(classSummary.confirmedSeats)}
+              {messages.classes.confirmedSeats}{" "}
+              {formatNumberBn(classSummary.confirmedSeats)}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-block size-2 rounded-full bg-amber-400" />
-              hold করা {formatNumberBn(classSummary.heldSeats)}
+              {messages.classes.heldSeats}{" "}
+              {formatNumberBn(classSummary.heldSeats)}
             </span>
           </div>
         </div>
       </div>
-
-      {/* Card Action */}
       {onApply ? (
         <div className="mt-4 flex flex-col gap-2 border-t pt-3">
           <Button

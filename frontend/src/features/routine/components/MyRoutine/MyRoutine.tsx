@@ -30,7 +30,7 @@ export function MyRoutine({ viewer }: MyRoutineProps) {
             getDetail={(period) =>
               viewer === "teacher"
                 ? getClassLabel(period)
-                : `${period.teacherName} · ${getClassLabel(period)}`
+                : `${period.teacherName}, ${getClassLabel(period)}`
             }
           />
         )}

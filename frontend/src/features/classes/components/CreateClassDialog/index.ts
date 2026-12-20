@@ -1,0 +1,1 @@
+export { CreateClassDialog } from "./CreateClassDialog"

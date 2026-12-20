@@ -1,18 +1,23 @@
+import { useState } from "react"
+
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ClassCard } from "@/features/classes/components/ClassCard"
+import { CreateClassDialog } from "@/features/classes/components/CreateClassDialog"
 import { useClasses } from "@/features/classes/hooks/useClasses"
 import { getClassApplyState } from "@/features/holds"
 import type { MyHold } from "@/features/holds"
+import { cn } from "@/lib/utils"
 import { InlineError } from "@/shared/components/InlineError"
+import { SectionHeading } from "@/shared/components/SectionHeading"
 import { messages } from "@/shared/i18n/messages.bn"
-import { RefreshCw } from "lucide-react"
 
 export interface ClassGridProps {
   /** Leave out for people who only look at the classes. */
   onApply?: (classId: string) => void
   applyingClassId?: string | null
   allHolds?: MyHold[]
+  canCreate?: boolean
 }
 
 function LoadingCards() {
@@ -48,25 +53,20 @@ export function ClassGrid({
   onApply,
   applyingClassId = null,
   allHolds = [],
+  canCreate = false,
 }: ClassGridProps) {
+  const [isAdding, setIsAdding] = useState(false)
   const classesQuery = useClasses()
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="classes-heading">
-      <div className="flex flex-row items-center justify-between">
-        <h2
-          id="classes-heading"
-          className="text-lg font-semibold tracking-tight"
-        >
-          {messages.classes.heading}
-        </h2>
-        {classesQuery.isFetching && !classesQuery.isLoading && (
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <RefreshCw className="size-3 animate-spin" />
-            <span>আপডেট হচ্ছে...</span>
-          </span>
-        )}
-      </div>
+      <SectionHeading id="classes-heading" title={messages.classes.heading}>
+        {canCreate ? (
+          <Button type="button" size="sm" onClick={() => setIsAdding(true)}>
+            {messages.createClass.heading}
+          </Button>
+        ) : null}
+      </SectionHeading>
 
       {classesQuery.isLoading ? <LoadingCards /> : null}
 
@@ -92,7 +92,12 @@ export function ClassGrid({
       ) : null}
 
       {classesQuery.isSuccess && classesQuery.data.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div
+          className={cn(
+            "grid gap-4 sm:grid-cols-2",
+            onApply ? "" : "xl:grid-cols-3"
+          )}
+        >
           {classesQuery.data.map((classSummary) => {
             const applyState = getClassApplyState(classSummary.id, allHolds)
             const applicationStatus =
@@ -110,6 +115,10 @@ export function ClassGrid({
             )
           })}
         </div>
+      ) : null}
+
+      {isAdding ? (
+        <CreateClassDialog onClose={() => setIsAdding(false)} />
       ) : null}
     </section>
   )

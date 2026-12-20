@@ -2,6 +2,7 @@ import { useState } from "react"
 
 import { DaySheet } from "@/features/attendance/components/DaySheet"
 import { useAttendance } from "@/features/attendance/hooks/useAttendance"
+import { FilterField } from "@/shared/components/FilterField"
 import { FormField } from "@/shared/components/FormField"
 import { QueryResult } from "@/shared/components/QueryResult"
 import { messages } from "@/shared/i18n/messages.bn"
@@ -18,7 +19,7 @@ export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
 
   return (
     <>
-      <div className="sm:w-64">
+      <FilterField>
         <FormField
           id="attendance-date"
           type="date"
@@ -27,7 +28,7 @@ export function AttendanceSheet({ sectionId }: AttendanceSheetProps) {
           max={today}
           onValueChange={(value) => setDate(value || today)}
         />
-      </div>
+      </FilterField>
       <QueryResult query={attendanceQuery}>
         {(rows) => (
           <DaySheet key={date} sectionId={sectionId} date={date} rows={rows} />

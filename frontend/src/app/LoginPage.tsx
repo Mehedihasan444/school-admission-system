@@ -8,7 +8,7 @@ import { getSchoolToday } from "@/shared/lib/schoolCalendar"
 export function LoginPage() {
   return (
     <div className="flex min-h-svh flex-col">
-      <div className="grid flex-1 lg:grid-cols-[5fr_6fr]">
+      <div className="grid flex-1 grid-rows-[auto_1fr] lg:grid-cols-[5fr_6fr] lg:grid-rows-1">
         <aside className="flex flex-col gap-6 bg-sidebar px-4 py-5 text-sidebar-foreground sm:px-6 lg:gap-10 lg:px-12 lg:py-10">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <Brand />

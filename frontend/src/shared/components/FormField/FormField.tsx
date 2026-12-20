@@ -35,7 +35,7 @@ export function FormField({
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? noteId : undefined}
-        className={cn("h-9", className)}
+        className={cn("h-9 bg-card", className)}
         onChange={(event) => onValueChange(event.target.value)}
         {...inputProps}
       />

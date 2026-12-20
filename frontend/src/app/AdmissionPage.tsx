@@ -26,7 +26,7 @@ export function AdmissionPage() {
       {applyMutation.error ? <InlineError error={applyMutation.error} /> : null}
 
       {/* Mobile: Tabs */}
-      <div className="lg:hidden">
+      <div className="xl:hidden">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="classes" className="w-full">
@@ -54,7 +54,7 @@ export function AdmissionPage() {
       </div>
 
       {/* Desktop: Class Grid + Sticky Applications Sidebar */}
-      <div className="hidden gap-8 lg:flex lg:flex-row lg:items-start">
+      <div className="hidden gap-6 xl:flex xl:items-start">
         <div className="min-w-0 flex-1">
           <ClassGrid
             applyingClassId={applyingClassId}
@@ -62,7 +62,7 @@ export function AdmissionPage() {
             allHolds={myHoldsQuery.data ?? []}
           />
         </div>
-        <div className="flex shrink-0 flex-col gap-6 lg:sticky lg:top-6 lg:w-[380px] xl:w-[400px]">
+        <div className="flex shrink-0 flex-col gap-6 xl:sticky xl:top-22 xl:w-[340px]">
           <MyHoldsPanel />
           <MyStudentProfile />
         </div>

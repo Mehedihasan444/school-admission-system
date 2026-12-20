@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react"
 import type { UseQueryResult } from "@tanstack/react-query"
 
+import { FilterField } from "@/shared/components/FilterField"
 import { FormSelect } from "@/shared/components/FormSelect"
 import { ListCard } from "@/shared/components/ListCard"
 import { QueryResult } from "@/shared/components/QueryResult"
@@ -40,7 +41,7 @@ export function SelectScope<T extends { id: string }>({
 
         return (
           <>
-            <div className="sm:w-64">
+            <FilterField>
               <FormSelect
                 id={id}
                 label={label}
@@ -51,7 +52,7 @@ export function SelectScope<T extends { id: string }>({
                 }))}
                 onValueChange={setSelectedId}
               />
-            </div>
+            </FilterField>
             {children(selected)}
           </>
         )

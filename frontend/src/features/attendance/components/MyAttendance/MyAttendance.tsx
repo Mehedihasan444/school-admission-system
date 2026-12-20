@@ -1,12 +1,6 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { useMyAttendance } from "@/features/attendance/hooks/useMyAttendance"
+import type { MyAttendanceDay } from "@/features/attendance/model/types"
+import { DataTable, type DataColumn } from "@/shared/components/DataTable"
 import { ListCard } from "@/shared/components/ListCard"
 import { QueryResult } from "@/shared/components/QueryResult"
 import { StatTile } from "@/shared/components/StatTile"
@@ -14,6 +8,23 @@ import { messages } from "@/shared/i18n/messages.bn"
 import { formatDateBn, formatNumberBn } from "@/shared/lib/format"
 
 const { status: statusLabels } = messages.attendance
+
+const columns: DataColumn<MyAttendanceDay>[] = [
+  {
+    header: messages.attendance.date,
+    cell: ({ date }) => (
+      <span className="font-medium">{formatDateBn(date)}</span>
+    ),
+  },
+  {
+    header: messages.classes.name,
+    cell: ({ className, sectionName }) => `${className} (${sectionName})`,
+  },
+  {
+    header: messages.attendance.heading,
+    cell: ({ status }) => statusLabels[status],
+  },
+]
 
 export function MyAttendance() {
   return (
@@ -47,28 +58,13 @@ export function MyAttendance() {
               isEmpty={recent.length === 0}
               emptyMessage={messages.attendance.empty}
             >
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{messages.attendance.date}</TableHead>
-                    <TableHead>{messages.classes.name}</TableHead>
-                    <TableHead>{messages.attendance.heading}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recent.map((day) => (
-                    <TableRow
-                      key={`${day.date}-${day.className}-${day.sectionName}`}
-                    >
-                      <TableCell>{formatDateBn(day.date)}</TableCell>
-                      <TableCell>
-                        {day.className} ({day.sectionName})
-                      </TableCell>
-                      <TableCell>{statusLabels[day.status]}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                columns={columns}
+                rows={recent}
+                getKey={({ date, className, sectionName }) =>
+                  `${date}-${className}-${sectionName}`
+                }
+              />
             </ListCard>
           </>
         )}

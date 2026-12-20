@@ -1,15 +1,57 @@
 import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { formatClasses } from "@/features/students/model/formatClasses"
 import type { Student } from "@/features/students/model/types"
+import { DataTable, type DataColumn } from "@/shared/components/DataTable"
 import { messages } from "@/shared/i18n/messages.bn"
+
+const columns: DataColumn<Student>[] = [
+  {
+    header: messages.profile.fullName,
+    cell: ({ fullName, email }) => (
+      <>
+        <div className="font-medium">{fullName}</div>
+        <div className="text-xs text-muted-foreground">{email}</div>
+      </>
+    ),
+  },
+  {
+    header: messages.students.studentId,
+    cell: ({ studentId }) => <span className="tabular-nums">{studentId}</span>,
+  },
+  {
+    header: messages.students.classes,
+    cell: ({ classes }) => formatClasses(classes),
+  },
+  {
+    header: messages.students.guardian,
+    cell: ({ guardianName, guardianPhone }) => (
+      <div>
+        <div>{guardianName ?? "—"}</div>
+        <div className="text-xs text-muted-foreground">{guardianPhone}</div>
+      </div>
+    ),
+  },
+]
+
+function getEditColumn(
+  onEdit: (student: Student) => void
+): DataColumn<Student> {
+  return {
+    header: messages.profile.edit,
+    isAction: true,
+    cell: (student) => (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-label={`${messages.profile.edit}: ${student.fullName}`}
+        onClick={() => onEdit(student)}
+      >
+        {messages.profile.edit}
+      </Button>
+    ),
+  }
+}
 
 interface StudentTableProps {
   students: Student[]
@@ -19,53 +61,10 @@ interface StudentTableProps {
 
 export function StudentTable({ students, onEdit }: StudentTableProps) {
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{messages.profile.fullName}</TableHead>
-          <TableHead>{messages.students.studentId}</TableHead>
-          <TableHead>{messages.students.classes}</TableHead>
-          <TableHead>{messages.students.guardian}</TableHead>
-          {onEdit ? (
-            <TableHead>
-              <span className="sr-only">{messages.profile.edit}</span>
-            </TableHead>
-          ) : null}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {students.map((student) => (
-          <TableRow key={student.id}>
-            <TableCell>
-              <div className="font-medium">{student.fullName}</div>
-              <div className="text-xs text-muted-foreground">
-                {student.email}
-              </div>
-            </TableCell>
-            <TableCell className="font-mono">{student.studentId}</TableCell>
-            <TableCell>{formatClasses(student.classes)}</TableCell>
-            <TableCell>
-              <div>{student.guardianName ?? "—"}</div>
-              <div className="text-xs text-muted-foreground">
-                {student.guardianPhone}
-              </div>
-            </TableCell>
-            {onEdit ? (
-              <TableCell className="text-right">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-label={`${messages.profile.edit}: ${student.fullName}`}
-                  onClick={() => onEdit(student)}
-                >
-                  {messages.profile.edit}
-                </Button>
-              </TableCell>
-            ) : null}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      columns={onEdit ? [...columns, getEditColumn(onEdit)] : columns}
+      rows={students}
+      getKey={({ id }) => id}
+    />
   )
 }

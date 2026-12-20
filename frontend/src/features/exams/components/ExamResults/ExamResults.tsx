@@ -1,17 +1,31 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import type { StudentResult } from "@/features/exams/model/types"
 import { useExamResults } from "@/features/exams/hooks/useExamResults"
+import { DataTable, type DataColumn } from "@/shared/components/DataTable"
 import { ListCard } from "@/shared/components/ListCard"
 import { QueryResult } from "@/shared/components/QueryResult"
 import { SectionHeading } from "@/shared/components/SectionHeading"
 import { messages } from "@/shared/i18n/messages.bn"
 import { formatNumberBn } from "@/shared/lib/format"
+
+const columns: DataColumn<StudentResult>[] = [
+  {
+    header: messages.profile.fullName,
+    cell: ({ fullName }) => <span className="font-medium">{fullName}</span>,
+  },
+  { header: messages.sections.name, cell: ({ section }) => section ?? "—" },
+  {
+    header: messages.results.total,
+    cell: ({ result }) => formatNumberBn(result.total),
+  },
+  {
+    header: messages.results.gpa,
+    cell: ({ result }) => formatNumberBn(result.gpa),
+  },
+  {
+    header: messages.results.grade,
+    cell: ({ result }) => <span className="font-medium">{result.grade}</span>,
+  },
+]
 
 interface ExamResultsProps {
   examId: string
@@ -27,30 +41,11 @@ export function ExamResults({ examId }: ExamResultsProps) {
             isEmpty={rows.length === 0}
             emptyMessage={messages.results.empty}
           >
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{messages.profile.fullName}</TableHead>
-                  <TableHead>{messages.sections.name}</TableHead>
-                  <TableHead>{messages.results.total}</TableHead>
-                  <TableHead>{messages.results.gpa}</TableHead>
-                  <TableHead>{messages.results.grade}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map(({ studentId, fullName, section, result }) => (
-                  <TableRow key={studentId}>
-                    <TableCell className="font-medium">{fullName}</TableCell>
-                    <TableCell>{section ?? "—"}</TableCell>
-                    <TableCell>{formatNumberBn(result.total)}</TableCell>
-                    <TableCell>{formatNumberBn(result.gpa)}</TableCell>
-                    <TableCell className="font-medium">
-                      {result.grade}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              columns={columns}
+              rows={rows}
+              getKey={({ studentId }) => studentId}
+            />
           </ListCard>
         )}
       </QueryResult>

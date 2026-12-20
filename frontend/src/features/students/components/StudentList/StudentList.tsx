@@ -39,7 +39,7 @@ export function StudentList({ canEdit = false }: StudentListProps) {
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             type="search"
-            className="h-9 sm:w-64"
+            className="h-9 bg-card sm:w-64"
             aria-label={messages.students.search}
             placeholder={messages.students.search}
             value={search}

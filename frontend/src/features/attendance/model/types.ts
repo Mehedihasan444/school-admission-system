@@ -13,14 +13,16 @@ export interface AttendanceEntry {
   status: AttendanceStatus
 }
 
+export interface MyAttendanceDay {
+  date: string
+  status: AttendanceStatus
+  className: string
+  sectionName: string
+}
+
 export interface MyAttendance {
   present: number
   absent: number
   late: number
-  recent: {
-    date: string
-    status: AttendanceStatus
-    className: string
-    sectionName: string
-  }[]
+  recent: MyAttendanceDay[]
 }

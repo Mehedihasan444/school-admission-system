@@ -1,14 +1,7 @@
 import { Badge } from "@/components/ui/badge"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { useMyFees } from "@/features/fees/hooks/useMyFees"
 import type { MyFee } from "@/features/fees/model/types"
+import { DataTable, type DataColumn } from "@/shared/components/DataTable"
 import { ListCard } from "@/shared/components/ListCard"
 import { QueryResult } from "@/shared/components/QueryResult"
 import { SectionHeading } from "@/shared/components/SectionHeading"
@@ -25,6 +18,25 @@ function FeeState({ fee }: { fee: MyFee }) {
     <Badge variant="secondary">{messages.fees.unpaid}</Badge>
   )
 }
+
+const columns: DataColumn<MyFee>[] = [
+  {
+    header: messages.fees.title,
+    cell: ({ title, className }) => (
+      <>
+        <div className="font-medium">{title}</div>
+        <div className="text-xs text-muted-foreground">{className}</div>
+      </>
+    ),
+  },
+  { header: messages.fees.amount, cell: ({ amount }) => formatAmount(amount) },
+  { header: messages.fees.state, cell: (fee) => <FeeState fee={fee} /> },
+  { header: messages.fees.dueOn, cell: ({ dueOn }) => formatDateBn(dueOn) },
+  {
+    header: messages.fees.receipt,
+    cell: ({ payment }) => payment?.receiptNo ?? "—",
+  },
+]
 
 function getTotalDue(fees: MyFee[]): number {
   return fees.reduce((sum, fee) => (fee.payment ? sum : sum + fee.amount), 0)
@@ -45,37 +57,11 @@ export function MyFees() {
               isEmpty={fees.length === 0}
               emptyMessage={messages.fees.myEmpty}
             >
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{messages.fees.title}</TableHead>
-                    <TableHead>{messages.fees.amount}</TableHead>
-                    <TableHead>{messages.fees.state}</TableHead>
-                    <TableHead>{messages.fees.dueOn}</TableHead>
-                    <TableHead>{messages.fees.receipt}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {fees.map((fee) => (
-                    <TableRow key={fee.id}>
-                      <TableCell>
-                        <div className="font-medium">{fee.title}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {fee.className}
-                        </div>
-                      </TableCell>
-                      <TableCell>{formatAmount(fee.amount)}</TableCell>
-                      <TableCell>
-                        <FeeState fee={fee} />
-                      </TableCell>
-                      <TableCell>{formatDateBn(fee.dueOn)}</TableCell>
-                      <TableCell className="font-mono">
-                        {fee.payment?.receiptNo ?? "—"}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <DataTable
+                columns={columns}
+                rows={fees}
+                getKey={({ id }) => id}
+              />
             </ListCard>
           </>
         )}

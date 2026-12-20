@@ -1,22 +1,40 @@
 import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { useFeeStudents } from "@/features/fees/hooks/useFeeStudents"
 import { useRecordPayment } from "@/features/fees/hooks/useRecordPayment"
 import { useVoidPayment } from "@/features/fees/hooks/useVoidPayment"
 import type { FeeStudent } from "@/features/fees/model/types"
+import { DataTable, type DataColumn } from "@/shared/components/DataTable"
 import { InlineError } from "@/shared/components/InlineError"
 import { ListCard } from "@/shared/components/ListCard"
 import { QueryResult } from "@/shared/components/QueryResult"
 import { SectionHeading } from "@/shared/components/SectionHeading"
 import { messages } from "@/shared/i18n/messages.bn"
 import { formatDateBn } from "@/shared/lib/format"
+
+const columns: DataColumn<FeeStudent>[] = [
+  {
+    header: messages.profile.fullName,
+    cell: ({ fullName, studentNumber }) => (
+      <>
+        <div className="font-medium">{fullName}</div>
+        <div className="text-xs text-muted-foreground tabular-nums">
+          {studentNumber}
+        </div>
+      </>
+    ),
+  },
+  {
+    header: messages.fees.state,
+    cell: ({ payment }) =>
+      payment
+        ? `${messages.fees.paid}, ${formatDateBn(payment.paidAt)}`
+        : messages.fees.unpaid,
+  },
+  {
+    header: messages.fees.receipt,
+    cell: ({ payment }) => payment?.receiptNo ?? "—",
+  },
+]
 
 interface FeePaymentsProps {
   feeId: string
@@ -54,57 +72,34 @@ export function FeePayments({ feeId }: FeePaymentsProps) {
             isEmpty={students.length === 0}
             emptyMessage={messages.fees.noStudents}
           >
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{messages.profile.fullName}</TableHead>
-                  <TableHead>{messages.fees.state}</TableHead>
-                  <TableHead>{messages.fees.receipt}</TableHead>
-                  <TableHead>
-                    <span className="sr-only">{messages.list.actions}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {students.map((student) => {
-                  const { payment } = student
-                  const label = payment
-                    ? messages.fees.void
-                    : messages.fees.receive
-
-                  return (
-                    <TableRow key={student.studentId}>
-                      <TableCell>
-                        <div className="font-medium">{student.fullName}</div>
-                        <div className="font-mono text-xs text-muted-foreground">
-                          {student.studentNumber}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {payment
-                          ? `${messages.fees.paid}, ${formatDateBn(payment.paidAt)}`
-                          : messages.fees.unpaid}
-                      </TableCell>
-                      <TableCell className="font-mono">
-                        {payment?.receiptNo ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          type="button"
-                          variant={payment ? "outline" : "default"}
-                          size="sm"
-                          disabled={isBusy}
-                          aria-label={`${label}: ${student.fullName}`}
-                          onClick={() => handleClick(student)}
-                        >
-                          {label}
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+            <DataTable
+              columns={[
+                ...columns,
+                {
+                  header: messages.list.actions,
+                  isAction: true,
+                  cell: (student) => {
+                    const label = student.payment
+                      ? messages.fees.void
+                      : messages.fees.receive
+                    return (
+                      <Button
+                        type="button"
+                        variant={student.payment ? "outline" : "default"}
+                        size="sm"
+                        disabled={isBusy}
+                        aria-label={`${label}: ${student.fullName}`}
+                        onClick={() => handleClick(student)}
+                      >
+                        {label}
+                      </Button>
+                    )
+                  },
+                },
+              ]}
+              rows={students}
+              getKey={({ studentId }) => studentId}
+            />
           </ListCard>
         )}
       </QueryResult>

@@ -8,6 +8,8 @@ It started as a first-come, first-served admission system that never sells the s
 
 ![Admin dashboard](docs/images/dashboard.png)
 
+![Sign-in page](docs/images/login.png)
+
 ![Class list with live seat counts and a running application](docs/images/app.png)
 
 ![Admin view of the student list](docs/images/students.png)
@@ -31,6 +33,7 @@ It started as a first-come, first-served admission system that never sells the s
 - **Exams and results.** Subject teachers enter marks, admins publish. Grades follow the five-point GPA scale used in Bangladesh, and published marks are locked.
 - **Fees.** Admins charge a class, record payments with receipt numbers and void mistakes without losing the record. Students see what they owe.
 - **Notices and dashboard.** Admins post notices to everyone, teachers or students, and see students, seats, attendance and fees at a glance.
+- **Works on phones.** The sidebar becomes a menu and wide tables become cards. Every page has its own address, so reload and Back work.
 - **Live UI.** Seat counts refresh by polling, and the countdown follows the server clock rather than the browser clock.
 - **Documented API.** OpenAPI document plus an interactive reference at `/docs`.
 - **Operations basics.** Request IDs in logs, rate limiting, health checks and non-root API container.
@@ -42,7 +45,7 @@ It started as a first-come, first-served admission system that never sells the s
 |---|---|
 | Backend | C#, .NET 10, ASP.NET Core Minimal APIs, Entity Framework Core 10 |
 | Database | PostgreSQL 16 |
-| Frontend | React 19, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui |
+| Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS, shadcn/ui |
 | Testing | xUnit, Testcontainers, Vitest, React Testing Library |
 | Delivery | Docker Compose, GitHub Actions |
 

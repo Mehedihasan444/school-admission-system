@@ -45,32 +45,24 @@ export function DashboardPanel() {
               <StatTile
                 label={text.students}
                 value={formatNumberBn(data.studentCount)}
-              />
+              >
+                {text.totalSeats} {formatNumberBn(data.totalSeats)}
+              </StatTile>
               <StatTile
                 label={text.teachers}
                 value={formatNumberBn(data.teacherCount)}
-              />
-              <StatTile
-                label={text.classes}
-                value={formatNumberBn(data.classCount)}
-              />
-              <StatTile
-                label={text.seats}
-                value={formatNumberBn(data.confirmedSeats)}
               >
-                {text.totalSeats} {formatNumberBn(data.totalSeats)}
+                {text.classes} {formatNumberBn(data.classCount)}
               </StatTile>
               <StatTile label={text.attendanceToday} value={today.value}>
                 {today.note}
               </StatTile>
               <StatTile
-                label={text.collected}
-                value={formatAmount(data.fees.collected)}
-              />
-              <StatTile
                 label={text.outstanding}
                 value={formatAmount(data.fees.outstanding)}
-              />
+              >
+                {text.collected} {formatAmount(data.fees.collected)}
+              </StatTile>
             </dl>
           )
         }}

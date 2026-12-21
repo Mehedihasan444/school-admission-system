@@ -13,12 +13,12 @@ import {
 import { Fragment } from "react"
 
 import { ClassExams } from "@/app/ClassExams"
+import { DashboardPage } from "@/app/DashboardPage"
 import { AppShell } from "@/app/layout/AppShell"
 import type { PageGroup } from "@/app/layout/pages"
 import { AttendanceSheet } from "@/features/attendance"
 import { CreateTeacherButton } from "@/features/auth"
 import { ClassGrid, ClassPicker } from "@/features/classes"
-import { DashboardPanel } from "@/features/dashboard"
 import { FeePanel, FeePayments, FeePicker } from "@/features/fees"
 import { NoticeBoard } from "@/features/notices"
 import { RoutineEditor } from "@/features/routine"
@@ -40,7 +40,7 @@ const groups: PageGroup[] = [
         path: "/dashboard",
         label: messages.tabs.dashboard,
         icon: LayoutDashboard,
-        content: <DashboardPanel />,
+        content: <DashboardPage />,
       },
       {
         path: "/notices",

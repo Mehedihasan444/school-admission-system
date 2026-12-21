@@ -21,6 +21,10 @@ public class TwoHostConcurrencyTests : PostgresTestBase
     using var hostA = new ApiFactory(Fixture);
     using var hostB = new ApiFactory(Fixture);
 
+    // Each host freezes its clock when it starts. Holds last one second here, so a slow
+    // second start would make it see the first host's holds as expired.
+    hostB.GetTimeProvider().Set(hostA.GetTimeProvider().GetUtcNow());
+
     var admin = new TestClient(hostA.CreateClient());
     var classId = (await admin.CreateClassAsync("Two Host Class", 50)).Id;
 

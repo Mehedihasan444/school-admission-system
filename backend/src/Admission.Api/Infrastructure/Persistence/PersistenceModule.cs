@@ -1,3 +1,4 @@
+using Admission.Infrastructure.Persistence.Demo;
 using Microsoft.EntityFrameworkCore;
 
 namespace Admission.Infrastructure.Persistence;
@@ -23,6 +24,7 @@ public static class PersistenceModule
 
     services.AddSingleton<DatabaseInitializer>();
     services.AddScoped<DemoDataSeeder>();
+    services.AddScoped<DemoSchoolSeeder>();
 
     return services;
   }

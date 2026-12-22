@@ -18,6 +18,7 @@ public static class AuthModule
           .AddScoped<SessionFactory>()
           .AddScoped<RegisterStudentHandler>()
           .AddScoped<LoginHandler>()
+          .AddScoped<DemoLoginHandler>()
           .AddScoped<RefreshSessionHandler>()
           .AddScoped<CurrentUserQuery>()
           .AddScoped<CreateStaffHandler>()
@@ -27,6 +28,7 @@ public static class AuthModule
   {
     RegisterEndpoint.Map(app);
     LoginEndpoint.Map(app);
+    DemoLoginEndpoint.Map(app);
     RefreshEndpoint.Map(app);
     LogoutEndpoint.Map(app);
     MeEndpoint.Map(app);

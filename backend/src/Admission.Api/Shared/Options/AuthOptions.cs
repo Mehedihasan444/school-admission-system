@@ -24,4 +24,7 @@ public sealed class AuthOptions
   public string? AdminEmail { get; set; }
 
   public string? AdminPassword { get; set; }
+
+  /// <summary>Lets anyone sign in to a demo admin, teacher or student.</summary>
+  public bool DemoAccounts { get; set; }
 }

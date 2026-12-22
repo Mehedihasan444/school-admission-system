@@ -122,6 +122,9 @@ public sealed class AppException(int status, string code, string message) : Exce
   public static AppException InvalidCredentials() =>
       new(401, ErrorCodes.InvalidCredentials, ErrorMessages.InvalidCredentials);
 
+  public static AppException DemoNotAvailable() =>
+      new(404, ErrorCodes.DemoNotAvailable, ErrorMessages.DemoNotAvailable);
+
   public static AppException EmailTaken() =>
       new(409, ErrorCodes.EmailTaken, ErrorMessages.EmailTaken);
 

@@ -42,6 +42,7 @@ public static class ErrorCodes
   public const string Unauthenticated = "UNAUTHENTICATED";
   public const string Forbidden = "FORBIDDEN";
   public const string InvalidCredentials = "INVALID_CREDENTIALS";
+  public const string DemoNotAvailable = "DEMO_NOT_AVAILABLE";
   public const string EmailTaken = "EMAIL_TAKEN";
   public const string StudentIdTaken = "STUDENT_ID_TAKEN";
   public const string RateLimited = "RATE_LIMITED";

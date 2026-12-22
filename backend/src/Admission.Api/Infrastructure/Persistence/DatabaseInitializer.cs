@@ -1,7 +1,9 @@
 using Admission.Common.Options;
+using Admission.Infrastructure.Persistence.Demo;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Admission.Infrastructure.Persistence;
 
@@ -101,5 +103,8 @@ public static class WebApplicationExtensions
 
     if (scope.ServiceProvider.GetRequiredService<AdmissionOptions>().SeedDemoData)
       await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().SeedAsync(ct);
+
+    if (scope.ServiceProvider.GetRequiredService<IOptions<AuthOptions>>().Value.DemoAccounts)
+      await scope.ServiceProvider.GetRequiredService<DemoSchoolSeeder>().SeedAsync(ct);
   }
 }

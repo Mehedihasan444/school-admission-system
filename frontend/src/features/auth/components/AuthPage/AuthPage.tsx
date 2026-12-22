@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { DemoLogin } from "@/features/auth/components/DemoLogin"
 import { LoginForm } from "@/features/auth/components/LoginForm"
 import { RegisterForm } from "@/features/auth/components/RegisterForm"
 import { messages } from "@/shared/i18n/messages.bn"
@@ -35,6 +36,8 @@ export function AuthPage() {
           ? messages.auth.switchToLogin
           : messages.auth.switchToRegister}
       </Button>
+
+      {isRegistering ? null : <DemoLogin />}
     </section>
   )
 }

@@ -46,6 +46,8 @@ export const messages = {
     registering: "খোলা হচ্ছে...",
     switchToRegister: "অ্যাকাউন্ট নেই? নতুন অ্যাকাউন্ট খুলুন",
     switchToLogin: "অ্যাকাউন্ট আছে? লগইন করুন",
+    demoHeading: "অ্যাকাউন্ট ছাড়াই ঘুরে দেখুন",
+    demoDescription: "একটি ভূমিকা বেছে নিলে নমুনা তথ্যসহ খুলবে।",
     logout: "লগআউট",
     restoring: "লোড হচ্ছে...",
     fullNameRequired: "নাম লিখুন।",
@@ -409,6 +411,7 @@ export const messages = {
     unauthenticated: "আপনার সেশন শেষ হয়েছে। আবার লগইন করুন।",
     forbidden: "এই কাজের অনুমতি আপনার নেই।",
     invalidCredentials: "ইমেইল বা পাসওয়ার্ড ঠিক নেই।",
+    demoNotAvailable: "ডেমো অ্যাকাউন্ট এখন চালু নেই।",
     emailTaken: "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।",
     studentIdTaken: "এই জন্ম নিবন্ধন নম্বর দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।",
     network:

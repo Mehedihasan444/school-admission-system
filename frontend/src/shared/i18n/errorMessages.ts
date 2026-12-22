@@ -43,6 +43,7 @@ export const errorMessages: Record<string, string> = {
   UNAUTHENTICATED: messages.errors.unauthenticated,
   FORBIDDEN: messages.errors.forbidden,
   INVALID_CREDENTIALS: messages.errors.invalidCredentials,
+  DEMO_NOT_AVAILABLE: messages.errors.demoNotAvailable,
   EMAIL_TAKEN: messages.errors.emailTaken,
   STUDENT_ID_TAKEN: messages.errors.studentIdTaken,
   NETWORK: messages.errors.network,

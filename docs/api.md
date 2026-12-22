@@ -10,6 +10,8 @@ Base URL: `http://localhost:8080`. The interactive reference is at `/docs` and t
 |---|---|---|---|
 | `POST` | `/auth/register` | anyone | `201` |
 | `POST` | `/auth/login` | anyone | `200` |
+| `GET` | `/auth/demo` | anyone | `200` |
+| `POST` | `/auth/demo` | anyone, if the demo is on | `200` |
 | `POST` | `/auth/refresh` | refresh cookie | `200` |
 | `POST` | `/auth/logout` | anyone | `204` |
 | `GET` | `/auth/me` | signed in | `200` |
@@ -183,6 +185,7 @@ Every error has the same shape. `code` is stable and meant for programs. `messag
 | `400` | `INVALID_STUDENT_ID` | Birth registration number is not 17 digits |
 | `401` | `UNAUTHENTICATED` | Not signed in, or the token has expired |
 | `401` | `INVALID_CREDENTIALS` | Wrong email or password |
+| `404` | `DEMO_NOT_AVAILABLE` | The demo is off or has no account for this role |
 | `403` | `FORBIDDEN` | The role may not do this |
 | `403` | `NOT_YOUR_SECTION` | The teacher has no period in this section |
 | `404` | `CLASS_NOT_FOUND` | Unknown class |

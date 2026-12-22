@@ -63,7 +63,9 @@ docker compose up --build
 | API reference | http://localhost:8080/docs |
 | Health check | http://localhost:8080/health |
 
-An empty database is filled with four sample classes. To try the flow, open a student account with any 17-digit birth registration number, apply for a class, then pay or let the hold run out.
+The sign-in page has a demo button for the admin, the teacher and the student. Each opens with sample data, no account needed.
+
+An empty database is also filled with four sample classes. To try admission yourself, open a student account with any 17-digit birth registration number, apply for a class, then pay or let the hold run out.
 
 An admin account is created on first start. Sign in with `admin@school.example` and `admin-local-password` to add classes and teacher accounts.
 
@@ -96,6 +98,7 @@ Set these in the shell or in a `.env` file next to `docker-compose.yml`. The sig
 | `AUTH_SIGNING_KEY` | local development key | Signs access tokens, at least 32 characters |
 | `ADMIN_EMAIL` | `admin@school.example` | First admin account |
 | `ADMIN_PASSWORD` | `admin-local-password` | Password for a newly created admin account |
+| `DEMO_ACCOUNTS` | `true` | Demo buttons on the sign-in page, with sample data. Anyone can use the demo admin to change records, so set this to `false` where real data is kept |
 | `SEED_DEMO_DATA` | `true` | Add sample classes to an empty database |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated frontend origins |
 | `API_BASE_URL` | `http://localhost:8080` | API address used by the browser |

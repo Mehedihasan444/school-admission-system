@@ -188,6 +188,7 @@ stateDiagram-v2
 
 - **Access token.** A JWT that lasts 15 minutes and carries the user ID, role and, for students, the birth registration number. The web app keeps it in memory only.
 - **Refresh token.** A random value in an `HttpOnly`, `SameSite=Strict` cookie. The database stores only its hash.
+- **Demo accounts.** `POST /auth/demo` opens the demo account of a role without a password. The accounts have a random password that nobody knows, so with `DEMO_ACCOUNTS` off nobody can sign in to them. A session that is already open lasts until it goes unused for the refresh token's lifetime.
 - **Rotation.** Refreshing deletes the old token and creates a new one in one transaction, so of several parallel calls with the same token only one succeeds. The web app uses a browser lock so that open tabs take turns.
 - **Ownership.** The student number comes from the signed token, never from the request, so a student can only act on their own applications.
 - **Passwords.** Hashed with the ASP.NET Core Identity hasher. An unknown email also costs one hash check, so response time does not reveal who has an account.
@@ -266,7 +267,7 @@ A `HELD` row whose `expires_at` has passed is treated as expired by every read a
 
 ## Startup
 
-On start the API waits for PostgreSQL, takes an advisory lock, applies migrations and, if enabled, adds sample classes to an empty database. It then creates the configured admin account if that email has none. The locks keep two processes that start together from doing this twice.
+On start the API waits for PostgreSQL, takes an advisory lock, applies migrations and, if enabled, adds sample classes to an empty database. With the demo on, it also adds the demo accounts and one class with a routine, attendance, marks, fees and notices, unless they are already there. It then creates the configured admin account if that email has none. The locks keep two processes that start together from doing this twice.
 
 ## Logging
 
